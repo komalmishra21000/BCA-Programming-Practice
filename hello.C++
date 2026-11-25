@@ -32,5 +32,14 @@ int main() {
     int myages  = 18;
     double myheight = 5.1;
     cout << "my name is " << myname << " i am " << myages << " years old and my height is "<<myheight << "\n";
+
+    int x = 5;
+    int y = 10;
+    int sum = x+y;
+    cout << sum << "\n";
+
+    int a =5 , b=10 , c = 15;
+    int add =a +b + c;
+    cout << add << "\n";
     return 0 ; 
 }
