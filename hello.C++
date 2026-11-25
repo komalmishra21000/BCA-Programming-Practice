@@ -1,9 +1,36 @@
-#include <iostream>
+# include <iostream>
 using namespace std;
 
-int main() { 
- cout << "hello world!" ;
- cout <<"have a good day!";
- 
-    return 0;
+int main() {
+    cout << "hello world\n";
+    cout << "komal\n";
+    cout <<"i am learning c++\n";
+    cout << "one day i will be a good programmer\n";
+    
+    cout << 12345 << "\n" ; 
+    cout << 3+3 << "\n" ; 
+    cout << 3*3 << "\n";
+
+    int mynumber =12;
+    cout << mynumber << "\n";
+    int mynum = 20;
+    mynum  = 30;
+    cout << mynum  << "\n";
+    char mychar ='A';
+    cout << mychar << "\n";
+    double myfloatnum = 1.23;
+    cout << myfloatnum << "\n";
+    string mystring = "hello";
+    cout <<mystring <<"\n";
+    bool mybool = true;
+    cout << mybool <<"\n" ;
+
+    int myage = 18;
+    cout << "i am " << myage << " years old \n";
+
+    string myname = "komal";
+    int myages  = 18;
+    double myheight = 5.1;
+    cout << "my name is " << myname << " i am " << myages << " years old and my height is "<<myheight << "\n";
+    return 0 ; 
 }
