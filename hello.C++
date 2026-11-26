@@ -41,5 +41,14 @@ int main() {
     int a =5 , b=10 , c = 15;
     int add =a +b + c;
     cout << add << "\n";
+
+
+    int minutes_per_hour = 60;
+    int hours_per_day = 24;
+    cout << "there are" <<minutes_per_hour*hours_per_day << "minutes in a day\n";
+
+
+    const int myconst = 10;
+    cout << myconst << "\n";
     return 0 ; 
 }
