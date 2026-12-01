@@ -61,7 +61,51 @@ cin >> m;
 cout << "Type another number: ";
 cin >> n;
 product = m * n;
-cout << "Product is: " << product;
+cout << "Product is: " << product << "\n\n";
+
+
+
+cout << " student information \n ";
+
+string name ;
+char grade;
+cout<< " enter  your name = ";
+cout << " enter your age = " ; 
+cout << " enter your grade = " ;
+cin >> name >> age >> grade;
+cout << " your name is " << name << "\n\n";
+cout << " your age is " << age << "\n\n";
+cout << "your grade is " << grade << "\n\n";
+
+
+cout << " enter your name = " ;
+cin >> name ;
+cout << " my name is " << name << "\n\n";
+cout << " enter your age = " ;
+cin >> age;
+cout << " my age is " << age << "\n\n"; 
+cout << " enter your grade = ";
+cin >> grade ;
+cout << " my grade is " << grade << " \n\n";
+cout << "enter your GPA = "; 
+cin >> student_gpa ;
+cout << " my GPA is " << student_gpa << "\n\n";
+
+
+string city;
+cout << "enter your city = " ; 
+cin >> city; ;
+cout << " my city is " << city;
+
+
+
+int number1, number2, sum;
+cout << "Enter first number: "; 
+cin >> number1;
+cout << "Enter second number: ";
+cin >> number2;
+sum = number1 + number2;
+cout << "Sum is: " << sum << "\n\n";
 
     return 0;   
     }         
