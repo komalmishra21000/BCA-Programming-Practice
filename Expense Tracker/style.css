@@ -1,0 +1,246 @@
+/* ---------- 1. Variables: pink, purple and blue theme ---------- */
+:root {
+  --pink: #ff8fc7;
+  --purple: #a78bfa;
+  --blue: #7cc4ff;
+  --ink: #3b2f5c;               /* soft dark purple text */
+  --muted: #7c7399;
+  --glass: rgba(255, 255, 255, 0.45);
+  --glass-strong: rgba(255, 255, 255, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --danger: #ff6b8b;
+  --shadow: 0 10px 35px rgba(120, 90, 200, 0.22);
+
+  /* category colours (soft pastel) */
+  --food: #ffb36b;
+  --travel: #5fd3c4;
+  --shopping: #ff7eb6;
+  --study: #8f9bff;
+  --other: #b9a7ff;
+}
+
+/* ---------- 2. Reset ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  line-height: 1.5;
+  min-height: 100vh;
+  /* NEW: gradient background, slowly moving */
+  background: linear-gradient(135deg, #ffd1ec, #d9c6ff, #bfe3ff, #ffd1ec);
+  background-size: 300% 300%;
+  animation: bgShift 18s ease infinite;
+  overflow-x: hidden;
+}
+
+/* ---------- 3. Floating blobs ---------- */
+.blob {
+  position: fixed;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  z-index: -1;               /* stay behind everything */
+  animation: floaty 12s ease-in-out infinite;
+}
+.blob-pink { background: var(--pink); top: -90px; left: -90px; }
+.blob-blue { background: var(--blue); bottom: -100px; right: -90px; animation-delay: -6s; }
+
+/* ---------- 4. Layout ---------- */
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 16px 64px;
+}
+
+.app-header { text-align: center; margin-bottom: 26px; animation: popIn 0.7s ease both; }
+.app-header h1 {
+  font-family: "Fredoka", "Poppins", sans-serif;
+  font-size: 2.3rem;
+  font-weight: 600;
+  /* gradient text */
+  background: linear-gradient(90deg, #e0509f, #7c5cf0, #3b9bf0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.app-header p { color: var(--muted); margin-top: 4px; }
+.wiggle { display: inline-block; animation: wiggle 2.5s ease-in-out infinite; -webkit-text-fill-color: initial; }
+
+/* ---------- 5. Summary ---------- */
+.summary {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.summary-box {
+  border-radius: 24px;
+  padding: 20px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+  transition: transform 0.3s ease;
+  animation: popIn 0.7s ease 0.1s both;
+}
+.summary-box:hover { transform: translateY(-4px) scale(1.02); }
+.total-box { background: linear-gradient(135deg, #ff8fc7, #a78bfa); }
+.count-box { background: linear-gradient(135deg, #a78bfa, #7cc4ff); }
+
+.summary-label { font-size: 0.9rem; opacity: 0.95; }
+.summary-value {
+  font-family: "Fredoka", "Poppins", sans-serif;
+  font-size: 2.2rem;
+  line-height: 1.2;
+  margin-top: 4px;
+}
+/* small "bump" when the number changes (class added by JavaScript) */
+.bump { animation: bump 0.4s ease; }
+
+/* ---------- 6. Glass cards ---------- */
+.card {
+  background: var(--glass);
+  backdrop-filter: blur(16px);              /* the glass blur */
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  animation: popIn 0.7s ease 0.2s both;
+}
+.card h2 { font-family: "Fredoka", "Poppins", sans-serif; font-size: 1.25rem; margin-bottom: 14px; }
+
+/* ---------- 7. Form ---------- */
+label { display: block; font-size: 0.88rem; font-weight: 500; margin: 12px 0 6px; }
+
+input, select {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--glass-strong);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+input::placeholder { color: #a79fc4; }
+input:hover, select:hover { transform: translateY(-1px); }
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--purple);
+  box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.3);
+}
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.btn-add {
+  width: 100%;
+  margin-top: 22px;
+  padding: 14px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #ff8fc7, #a78bfa, #7cc4ff);
+  background-size: 200% 200%;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(167, 139, 250, 0.45);
+  transition: transform 0.2s, box-shadow 0.2s, background-position 0.5s;
+}
+.btn-add:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(167, 139, 250, 0.55); background-position: 100% 0; }
+.btn-add:active { transform: scale(0.97); }
+.btn-add:focus-visible, .btn-delete:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+
+/* ---------- 8. Expense list ---------- */
+.expense-list { list-style: none; }
+
+.expense-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: var(--glass-strong);
+  border-radius: 18px;
+  border-left: 5px solid var(--other);
+  transition: transform 0.25s, box-shadow 0.25s;
+  animation: slideIn 0.45s ease both;       /* when a new expense appears */
+}
+.expense-item:hover { transform: translateX(4px) scale(1.01); box-shadow: 0 8px 20px rgba(120, 90, 200, 0.18); }
+
+.expense-item.Food     { border-left-color: var(--food); }
+.expense-item.Travel   { border-left-color: var(--travel); }
+.expense-item.Shopping { border-left-color: var(--shopping); }
+.expense-item.Study    { border-left-color: var(--study); }
+.expense-item.Other    { border-left-color: var(--other); }
+
+/* round icon bubble */
+.expense-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.8);
+  transition: transform 0.3s;
+}
+.expense-item:hover .expense-icon { transform: rotate(-10deg) scale(1.12); }
+
+.expense-info { flex: 1; min-width: 0; }
+.expense-name { font-weight: 600; overflow-wrap: anywhere; }
+.expense-category { font-size: 0.8rem; color: var(--muted); }
+.expense-amount { font-weight: 600; white-space: nowrap; }
+
+.btn-delete {
+  border: none;
+  background: rgba(255, 107, 139, 0.15);
+  color: var(--danger);
+  font-family: inherit;
+  font-weight: 500;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+.btn-delete:hover { background: var(--danger); color: #fff; transform: scale(1.08) rotate(-2deg); }
+
+/* class added by JavaScript right before an item is deleted */
+.expense-item.removing { animation: slideOut 0.3s ease forwards; }
+
+.empty { color: var(--muted); text-align: center; padding: 8px 0; }
+
+/* ---------- 9. Animations ---------- */
+@keyframes bgShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes floaty  { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(30px, 40px); } }
+@keyframes popIn   { from { opacity: 0; transform: translateY(20px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
+@keyframes slideOut{ to   { opacity: 0; transform: translateX(40px) scale(0.9); } }
+@keyframes wiggle  { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+@keyframes bump    { 50% { transform: scale(1.18); } }
+
+/* Respect people who turn off animations in their device settings */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- 10. Mobile ---------- */
+@media (max-width: 480px) {
+  .app { padding: 28px 12px 48px; }
+  .app-header h1 { font-size: 1.9rem; }
+  .summary, .row { grid-template-columns: 1fr; }
+  .card { padding: 18px; }
+  .expense-item { flex-wrap: wrap; }
+  .expense-info { flex-basis: calc(100% - 60px); }
+  .expense-amount { margin-left: 56px; flex: 1; }
+}
