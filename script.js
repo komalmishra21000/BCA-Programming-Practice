@@ -46,28 +46,98 @@ const categoryColors = {
 // Colours used for custom categories (picked automatically)
 const extraColors = ["#ff8fc7", "#a78bfa", "#7cc4ff", "#5fd3c4", "#ffb36b", "#f9a8d4"];
 
-// ---------- 3. Main data (loaded from localStorage) ----------
-const defaultCategories = ["Food", "Snacks", "Entertainment", "Health", "Study", "Shopping", "Travel"];
+// ---------- 3. Storage layer (the part that fixes the bug) ----------
+// Some browsers/previews block localStorage (private mode, strict privacy
+// settings, sandboxed previews). In that case calling it throws an error and
+// nothing gets saved. So we TEST it first, and use a backup plan if it fails.
+let useLocalStorage = true;
 
-// Helper: read a saved list from localStorage safely
-function loadList(key) {
+try {
+  localStorage.setItem("__test__", "1");     // try to write
+  localStorage.removeItem("__test__");       // clean up
+} catch (error) {
+  useLocalStorage = false;                   // storage is blocked
+}
+
+// Backup plan: window.name survives a refresh in the same tab
+let backupStore = {};
+try {
+  const parsed = JSON.parse(window.name);
+  if (parsed && typeof parsed === "object") {
+    backupStore = parsed;
+  }
+} catch (error) {
+  backupStore = {};
+}
+
+// Read one saved value (text) by its key
+function readItem(key) {
+  if (useLocalStorage) {
+    try {
+      return localStorage.getItem(key);
+    } catch (error) {
+      useLocalStorage = false;
+    }
+  }
+  return backupStore[key] || null;
+}
+
+// Write one value (text) by its key
+function writeItem(key, value) {
+  if (useLocalStorage) {
+    try {
+      localStorage.setItem(key, value);
+      return;
+    } catch (error) {
+      useLocalStorage = false; // blocked or full: switch to the backup plan
+    }
+  }
+  backupStore[key] = value;
   try {
-    // JSON.parse turns the saved text back into an array
-    return JSON.parse(localStorage.getItem(key)) || [];
+    window.name = JSON.stringify(backupStore);
   } catch (error) {
-    return []; // if the saved data is broken, start fresh
+    // nothing else we can do
   }
 }
 
-let expenses = loadList("expenses");
-let categories = loadList("categories");
-
-// First visit? Use the default categories.
-if (categories.length === 0) {
-  categories = defaultCategories.slice(); // slice() makes a copy
+// Read a saved array. If the data is missing or broken, return an empty array.
+function loadList(key) {
+  try {
+    const saved = JSON.parse(readItem(key));
+    return Array.isArray(saved) ? saved : [];
+  } catch (error) {
+    return [];
+  }
 }
 
-// Safety: if an old expense uses a category that is not in the list, add it
+// Keep only valid expenses (protects the page from broken saved data)
+function cleanExpenses(list) {
+  return list
+    .filter(function (item) {
+      return item && typeof item.name === "string" && isFinite(Number(item.amount));
+    })
+    .map(function (item) {
+      return {
+        id: item.id || Date.now() + Math.random(),
+        name: item.name,
+        amount: Number(item.amount), // makes sure the amount is a number, not text
+        category: item.category || "Other",
+        date: item.date
+      };
+    });
+}
+
+const defaultCategories = ["Food", "Snacks", "Entertainment", "Health", "Study", "Shopping", "Travel"];
+
+// Load saved data (this runs every time the page opens or refreshes)
+let expenses = cleanExpenses(loadList("expenses"));
+let categories = loadList("categories");
+
+if (categories.length === 0) {
+  categories = defaultCategories.slice();
+}
+
+// If an expense uses a category that is missing from the list, add it
 expenses.forEach(function (expense) {
   if (!categories.includes(expense.category)) {
     categories.push(expense.category);
@@ -76,11 +146,19 @@ expenses.forEach(function (expense) {
 
 // ---------- 4. Saving ----------
 function saveExpenses() {
-  localStorage.setItem("expenses", JSON.stringify(expenses));
+  writeItem("expenses", JSON.stringify(expenses));
 }
 
 function saveCategories() {
-  localStorage.setItem("categories", JSON.stringify(categories));
+  writeItem("categories", JSON.stringify(categories));
+}
+
+// If storage is blocked, tell the user clearly instead of failing silently
+function showStorageWarning() {
+  const note = document.createElement("p");
+  note.textContent = "⚠️ Your browser is blocking saving. Open this page in a normal (non-private) Chrome/Edge/Firefox window to keep your data.";
+  note.style.cssText = "background:#fff3cd;color:#7a5a00;padding:10px 14px;border-radius:12px;margin:0 auto 16px;max-width:640px;font-size:0.85rem;";
+  document.querySelector(".app").prepend(note);
 }
 
 // ---------- 5. Small helper functions ----------
@@ -286,5 +364,10 @@ newCategoryInput.addEventListener("keydown", function (event) {
 
 // ---------- 13. Start ----------
 saveCategories();   // makes sure the default list is stored on first visit
+saveExpenses();     // makes sure the cleaned-up expenses are stored too
 renderCategories();
-renderExpenses();
+renderExpenses();   // draws the list, total, count and monthly total from the saved data
+
+if (!useLocalStorage) {
+  showStorageWarning();
+}
