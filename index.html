@@ -36,6 +36,11 @@
         <span class="summary-label">🧾 Expenses</span>
         <strong id="expense-count" class="summary-value">0</strong>
       </div>
+      <!-- NEW: monthly summary box -->
+      <div class="summary-box month-box">
+        <span class="summary-label">📅 This month (<span id="month-name">month</span>)</span>
+        <strong id="month-total" class="summary-value">₹0</strong>
+      </div>
     </section>
 
     <!-- Form -->
@@ -53,19 +58,22 @@
           </div>
           <div>
             <label for="expense-category">Category</label>
-            <!-- NEW: emoji inside the options. The value stays the same as before -->
-            <select id="expense-category">
-              <option value="Food">🍜 Food</option>
-              <option value="Travel">🚌 Travel</option>
-              <option value="Shopping">🛍️ Shopping</option>
-              <option value="Study">📚 Study</option>
-              <option value="Other">✨ Other</option>
-            </select>
+            <!-- NEW: options are now created by JavaScript (script.js) -->
+            <select id="expense-category"></select>
           </div>
         </div>
 
         <button type="submit" class="btn-add">＋ Add expense</button>
       </form>
+
+      <!-- NEW: create your own category -->
+      <div class="category-add">
+        <label for="new-category">🏷️ Create a new category</label>
+        <div class="category-add-row">
+          <input type="text" id="new-category" placeholder="e.g. Gifts" maxlength="20" />
+          <button type="button" id="add-category-btn" class="btn-small">Add</button>
+        </div>
+      </div>
     </section>
 
     <!-- List -->

@@ -90,6 +90,8 @@ body {
 .summary-box:hover { transform: translateY(-4px) scale(1.02); }
 .total-box { background: linear-gradient(135deg, #ff8fc7, #a78bfa); }
 .count-box { background: linear-gradient(135deg, #a78bfa, #7cc4ff); }
+/* NEW: monthly box takes the full width under the other two */
+.month-box { grid-column: 1 / -1; background: linear-gradient(135deg, #ff8fc7, #7cc4ff); }
 
 .summary-label { font-size: 0.9rem; opacity: 0.95; }
 .summary-value {
@@ -159,6 +161,24 @@ input:focus, select:focus {
 .btn-add:active { transform: scale(0.97); }
 .btn-add:focus-visible, .btn-delete:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
 
+/* ---------- NEW: custom category ---------- */
+.category-add { margin-top: 22px; padding-top: 6px; border-top: 1px dashed rgba(167, 139, 250, 0.5); }
+.category-add-row { display: flex; gap: 10px; }
+.btn-small {
+  padding: 0 20px;
+  font-family: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #a78bfa, #7cc4ff);
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-small:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(167, 139, 250, 0.45); }
+.btn-small:active { transform: scale(0.96); }
+.btn-small:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+
 /* ---------- 8. Expense list ---------- */
 .expense-list { list-style: none; }
 
@@ -176,11 +196,6 @@ input:focus, select:focus {
 }
 .expense-item:hover { transform: translateX(4px) scale(1.01); box-shadow: 0 8px 20px rgba(120, 90, 200, 0.18); }
 
-.expense-item.Food     { border-left-color: var(--food); }
-.expense-item.Travel   { border-left-color: var(--travel); }
-.expense-item.Shopping { border-left-color: var(--shopping); }
-.expense-item.Study    { border-left-color: var(--study); }
-.expense-item.Other    { border-left-color: var(--other); }
 
 /* round icon bubble */
 .expense-icon {
