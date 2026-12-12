@@ -1,124 +1,100 @@
-/* ---------- 1. Variables: pink, purple and blue theme ---------- */
+/* ---------- 1. Variables: pink, white, black and gold ---------- */
 :root {
-  --pink: #ff8fc7;
-  --purple: #a78bfa;
-  --blue: #7cc4ff;
-  --ink: #3b2f5c;               /* soft dark purple text */
-  --muted: #7c7399;
-  --glass: rgba(255, 255, 255, 0.45);
-  --glass-strong: rgba(255, 255, 255, 0.65);
-  --glass-border: rgba(255, 255, 255, 0.7);
-  --danger: #ff6b8b;
-  --shadow: 0 10px 35px rgba(120, 90, 200, 0.22);
-
-  /* category colours (soft pastel) */
-  --food: #ffb36b;
-  --travel: #5fd3c4;
-  --shopping: #ff7eb6;
-  --study: #8f9bff;
-  --other: #b9a7ff;
+  --pink: #ff8fb8;
+  --pink-soft: #ffd6e7;
+  --pink-pale: #fff0f6;
+  --gold: #f2b632;
+  --gold-soft: #ffe08a;
+  --ink: #2a2128;               /* soft black for text */
+  --muted: #8a6f7c;
+  --white: #ffffff;
+  --danger: #e5486f;
+  --shadow: 0 8px 0 rgba(255, 143, 184, 0.25), 0 14px 30px rgba(255, 143, 184, 0.25);
 }
 
 /* ---------- 2. Reset ---------- */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--ink);
   line-height: 1.5;
   min-height: 100vh;
-  /* NEW: gradient background, slowly moving */
-  background: linear-gradient(135deg, #ffd1ec, #d9c6ff, #bfe3ff, #ffd1ec);
-  background-size: 300% 300%;
-  animation: bgShift 18s ease infinite;
+  /* light pastel background: pink -> cream -> pink */
+  background: linear-gradient(160deg, #fff0f6, #ffe3ef 45%, #fff6dc 75%, #fff0f6);
+  background-size: 200% 200%;
+  animation: bgShift 20s ease infinite;
   overflow-x: hidden;
 }
 
-/* ---------- 3. Floating blobs ---------- */
-.blob {
-  position: fixed;
-  width: 340px;
-  height: 340px;
-  border-radius: 50%;
-  filter: blur(70px);
-  opacity: 0.55;
-  z-index: -1;               /* stay behind everything */
-  animation: floaty 12s ease-in-out infinite;
+/* ---------- 3. Floating decorations ---------- */
+.floaties { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.floaties span {
+  position: absolute;
+  font-size: 1.7rem;
+  opacity: 0.7;
+  animation: floaty 7s ease-in-out infinite;
 }
-.blob-pink { background: var(--pink); top: -90px; left: -90px; }
-.blob-blue { background: var(--blue); bottom: -100px; right: -90px; animation-delay: -6s; }
 
 /* ---------- 4. Layout ---------- */
-.app {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 40px 16px 64px;
-}
+.app { max-width: 640px; margin: 0 auto; padding: 40px 16px 56px; }
 
 .app-header { text-align: center; margin-bottom: 26px; animation: popIn 0.7s ease both; }
 .app-header h1 {
-  font-family: "Fredoka", "Poppins", sans-serif;
+  font-family: "Fredoka", "Nunito", sans-serif;
   font-size: 2.3rem;
   font-weight: 600;
-  /* gradient text */
-  background: linear-gradient(90deg, #e0509f, #7c5cf0, #3b9bf0);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--ink);
+  text-shadow: 3px 3px 0 var(--pink-soft);   /* cute sticker look */
 }
-.app-header p { color: var(--muted); margin-top: 4px; }
-.wiggle { display: inline-block; animation: wiggle 2.5s ease-in-out infinite; -webkit-text-fill-color: initial; }
+.app-header p { color: var(--muted); margin-top: 6px; font-weight: 600; }
+.wiggle { display: inline-block; animation: wiggle 2.5s ease-in-out infinite; }
 
-/* ---------- 5. Summary ---------- */
-.summary {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 14px;
-  margin-bottom: 20px;
-}
+/* ---------- 5. Summary boxes ---------- */
+.summary { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 22px; }
 
 .summary-box {
-  border-radius: 24px;
+  position: relative;
+  border-radius: 28px;
   padding: 20px;
-  color: #fff;
   display: flex;
   flex-direction: column;
+  border: 3px solid var(--white);
   box-shadow: var(--shadow);
   transition: transform 0.3s ease;
   animation: popIn 0.7s ease 0.1s both;
 }
-.summary-box:hover { transform: translateY(-4px) scale(1.02); }
-.total-box { background: linear-gradient(135deg, #ff8fc7, #a78bfa); }
-.count-box { background: linear-gradient(135deg, #a78bfa, #7cc4ff); }
-/* NEW: monthly box takes the full width under the other two */
-.month-box { grid-column: 1 / -1; background: linear-gradient(135deg, #ff8fc7, #7cc4ff); }
+.summary-box:hover { transform: translateY(-4px) rotate(-1deg); }
 
-.summary-label { font-size: 0.9rem; opacity: 0.95; }
+.total-box { background: linear-gradient(135deg, #ffc2da, #ff8fb8); color: var(--ink); }
+.count-box { background: var(--ink); color: var(--gold-soft); }
+.month-box { grid-column: 1 / -1; background: linear-gradient(135deg, var(--gold-soft), var(--gold)); color: var(--ink); }
+
+.summary-label { font-size: 0.92rem; font-weight: 700; }
 .summary-value {
-  font-family: "Fredoka", "Poppins", sans-serif;
+  font-family: "Fredoka", "Nunito", sans-serif;
   font-size: 2.2rem;
   line-height: 1.2;
   margin-top: 4px;
 }
-/* small "bump" when the number changes (class added by JavaScript) */
 .bump { animation: bump 0.4s ease; }
 
-/* ---------- 6. Glass cards ---------- */
+/* ---------- 6. Cards ---------- */
 .card {
-  background: var(--glass);
-  backdrop-filter: blur(16px);              /* the glass blur */
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 3px dashed var(--pink-soft);        /* sticker-like dashed edge */
+  border-radius: 28px;
   padding: 24px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
   box-shadow: var(--shadow);
   animation: popIn 0.7s ease 0.2s both;
 }
-.card h2 { font-family: "Fredoka", "Poppins", sans-serif; font-size: 1.25rem; margin-bottom: 14px; }
+.card h2 { font-family: "Fredoka", "Nunito", sans-serif; font-size: 1.25rem; margin-bottom: 14px; }
 
 /* ---------- 7. Form ---------- */
-label { display: block; font-size: 0.88rem; font-weight: 500; margin: 12px 0 6px; }
+label { display: block; font-size: 0.9rem; font-weight: 700; margin: 12px 0 6px; }
 
 input, select {
   width: 100%;
@@ -126,61 +102,60 @@ input, select {
   font-size: 1rem;
   font-family: inherit;
   color: var(--ink);
-  background: var(--glass-strong);
-  border: 2px solid transparent;
-  border-radius: 14px;
+  background: var(--pink-pale);
+  border: 2px solid var(--pink-soft);
+  border-radius: 16px;
   transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
 }
-input::placeholder { color: #a79fc4; }
+input::placeholder { color: #c3a2b2; }
 input:hover, select:hover { transform: translateY(-1px); }
 input:focus, select:focus {
   outline: none;
-  border-color: var(--purple);
-  box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.3);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgba(242, 182, 50, 0.3);
 }
 
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
+/* black button with gold text */
 .btn-add {
   width: 100%;
   margin-top: 22px;
   padding: 14px;
-  font-family: inherit;
-  font-size: 1rem;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 1.05rem;
   font-weight: 600;
-  color: #fff;
-  background: linear-gradient(135deg, #ff8fc7, #a78bfa, #7cc4ff);
-  background-size: 200% 200%;
+  color: var(--gold-soft);
+  background: var(--ink);
   border: none;
-  border-radius: 16px;
+  border-radius: 20px;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(167, 139, 250, 0.45);
-  transition: transform 0.2s, box-shadow 0.2s, background-position 0.5s;
+  box-shadow: 0 5px 0 var(--pink);
+  transition: transform 0.15s, box-shadow 0.15s;
 }
-.btn-add:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(167, 139, 250, 0.55); background-position: 100% 0; }
-.btn-add:active { transform: scale(0.97); }
-.btn-add:focus-visible, .btn-delete:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+.btn-add:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--pink); }
+.btn-add:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--pink); }
+.btn-add:focus-visible, .btn-small:focus-visible, .btn-delete:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
-/* ---------- NEW: custom category ---------- */
-.category-add { margin-top: 22px; padding-top: 6px; border-top: 1px dashed rgba(167, 139, 250, 0.5); }
+/* ---------- 8. Custom category ---------- */
+.category-add { margin-top: 22px; padding-top: 6px; border-top: 2px dotted var(--pink-soft); }
 .category-add-row { display: flex; gap: 10px; }
 .btn-small {
   padding: 0 18px;
-  white-space: nowrap;   /* keeps 'Add Category' on one line */
+  white-space: nowrap;
   font-family: inherit;
-  font-weight: 600;
-  color: #fff;
-  background: linear-gradient(135deg, #a78bfa, #7cc4ff);
+  font-weight: 700;
+  color: var(--ink);
+  background: linear-gradient(135deg, var(--gold-soft), var(--gold));
   border: none;
-  border-radius: 14px;
+  border-radius: 16px;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
 }
-.btn-small:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(167, 139, 250, 0.45); }
+.btn-small:hover { transform: translateY(-2px) rotate(-1deg); box-shadow: 0 8px 16px rgba(242, 182, 50, 0.45); }
 .btn-small:active { transform: scale(0.96); }
-.btn-small:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
 
-/* ---------- 8. Expense list ---------- */
+/* ---------- 9. Expense list ---------- */
 .expense-list { list-style: none; }
 
 .expense-item {
@@ -189,41 +164,41 @@ input:focus, select:focus {
   gap: 12px;
   padding: 12px;
   margin-bottom: 10px;
-  background: var(--glass-strong);
-  border-radius: 18px;
-  border-left: 5px solid var(--other);
+  background: var(--white);
+  border-radius: 20px;
+  border: 2px solid var(--pink-soft);
+  border-left: 8px solid var(--pink);          /* colour set by JavaScript */
   transition: transform 0.25s, box-shadow 0.25s;
-  animation: slideIn 0.45s ease both;       /* when a new expense appears */
+  animation: slideIn 0.45s ease both;
 }
-.expense-item:hover { transform: translateX(4px) scale(1.01); box-shadow: 0 8px 20px rgba(120, 90, 200, 0.18); }
+.expense-item:hover { transform: translateX(4px) scale(1.01); box-shadow: 0 8px 20px rgba(255, 143, 184, 0.3); }
 
-
-/* round icon bubble */
 .expense-icon {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  font-size: 1.4rem;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.8);
+  font-size: 1.5rem;
+  border-radius: 50%;                          /* round bubble */
+  background: var(--pink-pale);
+  border: 2px solid var(--pink-soft);
   transition: transform 0.3s;
 }
-.expense-item:hover .expense-icon { transform: rotate(-10deg) scale(1.12); }
+.expense-item:hover .expense-icon { transform: rotate(-12deg) scale(1.15); }
 
 .expense-info { flex: 1; min-width: 0; }
-.expense-name { font-weight: 600; overflow-wrap: anywhere; }
+.expense-name { font-weight: 700; overflow-wrap: anywhere; }
 .expense-category { font-size: 0.8rem; color: var(--muted); }
-.expense-amount { font-weight: 600; white-space: nowrap; }
+.expense-amount { font-weight: 800; white-space: nowrap; }
 
 .btn-delete {
   border: none;
-  background: rgba(255, 107, 139, 0.15);
+  background: rgba(229, 72, 111, 0.12);
   color: var(--danger);
   font-family: inherit;
-  font-weight: 500;
-  border-radius: 12px;
+  font-weight: 700;
+  border-radius: 14px;
   padding: 8px 12px;
   font-size: 0.85rem;
   cursor: pointer;
@@ -231,32 +206,31 @@ input:focus, select:focus {
 }
 .btn-delete:hover { background: var(--danger); color: #fff; transform: scale(1.08) rotate(-2deg); }
 
-/* class added by JavaScript right before an item is deleted */
 .expense-item.removing { animation: slideOut 0.3s ease forwards; }
+.empty { color: var(--muted); text-align: center; padding: 8px 0; font-weight: 600; }
+.app-footer { text-align: center; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 
-.empty { color: var(--muted); text-align: center; padding: 8px 0; }
+/* ---------- 10. Animations ---------- */
+@keyframes bgShift  { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes floaty   { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-22px) rotate(10deg); } }
+@keyframes popIn    { from { opacity: 0; transform: translateY(20px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes slideIn  { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
+@keyframes slideOut { to   { opacity: 0; transform: translateX(40px) scale(0.9); } }
+@keyframes wiggle   { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+@keyframes bump     { 50% { transform: scale(1.18); } }
 
-/* ---------- 9. Animations ---------- */
-@keyframes bgShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-@keyframes floaty  { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(30px, 40px); } }
-@keyframes popIn   { from { opacity: 0; transform: translateY(20px) scale(0.97); } to { opacity: 1; transform: none; } }
-@keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
-@keyframes slideOut{ to   { opacity: 0; transform: translateX(40px) scale(0.9); } }
-@keyframes wiggle  { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
-@keyframes bump    { 50% { transform: scale(1.18); } }
-
-/* Respect people who turn off animations in their device settings */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ---------- 10. Mobile ---------- */
+/* ---------- 11. Mobile ---------- */
 @media (max-width: 480px) {
-  .app { padding: 28px 12px 48px; }
-  .app-header h1 { font-size: 1.9rem; }
+  .app { padding: 28px 12px 40px; }
+  .app-header h1 { font-size: 1.75rem; }
   .summary, .row { grid-template-columns: 1fr; }
   .card { padding: 18px; }
   .expense-item { flex-wrap: wrap; }
-  .expense-info { flex-basis: calc(100% - 60px); }
-  .expense-amount { margin-left: 56px; flex: 1; }
+  .expense-info { flex-basis: calc(100% - 64px); }
+  .expense-amount { margin-left: 58px; flex: 1; }
+  .floaties span { font-size: 1.3rem; }
 }

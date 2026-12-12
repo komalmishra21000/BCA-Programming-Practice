@@ -21,32 +21,34 @@ const monthNameText = document.getElementById("month-name");
 // ---------- 2. Icons and colours ----------
 // Icons for the default categories. Custom categories get the 🏷️ icon.
 const categoryIcons = {
-  Food: "🍜",
-  Snacks: "🍿",
+  Food: "🍔",
+  Snacks: "🍟",
   Entertainment: "🎬",
-  Health: "💊",
   Study: "📚",
+  Beauty: "💄",
+  Health: "🏥",
+  Travel: "✈️",
   Shopping: "🛍️",
-  Travel: "🚌",
-  Beauty: "💄",   // NEW: ready-made icons for popular custom names
   Books: "📖",
-  Other: "✨" // kept so your older expenses still look right
+  Other: "✨" // kept so older expenses still look right
 };
 
 // Stripe colours for the default categories
 const categoryColors = {
-  Food: "#ffb36b",
+  Food: "#ffb04d",
   Snacks: "#ffd166",
-  Entertainment: "#c084fc",
-  Health: "#5fd3c4",
-  Study: "#8f9bff",
+  Entertainment: "#c58bff",
+  Study: "#7fa8ff",
+  Beauty: "#ff8fb8",
+  Health: "#5fd3b0",
+  Travel: "#6ec6ff",
   Shopping: "#ff7eb6",
-  Travel: "#7cc4ff",
-  Other: "#b9a7ff"
+  Books: "#b08968",
+  Other: "#d9b8c9"
 };
 
 // Colours used for custom categories (picked automatically)
-const extraColors = ["#ff8fc7", "#a78bfa", "#7cc4ff", "#5fd3c4", "#ffb36b", "#f9a8d4"];
+const extraColors = ["#ff8fb8", "#f2b632", "#c58bff", "#5fd3b0", "#ffb04d", "#f9a8d4"];
 
 // ---------- 3. Storage layer (the part that fixes the bug) ----------
 // Some browsers/previews block localStorage (private mode, strict privacy
@@ -129,7 +131,7 @@ function cleanExpenses(list) {
     });
 }
 
-const defaultCategories = ["Food", "Snacks", "Entertainment", "Health", "Study", "Shopping", "Travel"];
+const defaultCategories = ["Food", "Snacks", "Entertainment", "Study", "Beauty", "Health", "Travel", "Shopping"];
 
 // Load saved data (this runs every time the page opens or refreshes)
 let expenses = cleanExpenses(loadList("expenses"));
@@ -138,6 +140,13 @@ let categories = loadList("categories");
 if (categories.length === 0) {
   categories = defaultCategories.slice();
 }
+
+// NEW: make sure every default category exists (so Beauty shows up for older users too)
+defaultCategories.forEach(function (category) {
+  if (!categories.includes(category)) {
+    categories.push(category);
+  }
+});
 
 // If an expense uses a category that is missing from the list, add it
 expenses.forEach(function (expense) {
@@ -333,7 +342,7 @@ function addExpense(event) {
   const category = categoryInput.value;
 
   if (name === "" || isNaN(amount) || amount <= 0) {
-    alert("Please enter a valid name and an amount greater than 0.");
+    alert("Oops! Please enter a name and an amount greater than 0 🥜");
     return;
   }
 

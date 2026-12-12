@@ -3,42 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Expense Tracker</title>
+  <title>Anya's Expense Tracker</title>
 
-  <!-- NEW: cute Google Fonts (Fredoka for headings, Poppins for text).
-       If you are offline, the browser uses the fallback fonts from style.css -->
+  <!-- Cute fonts: Fredoka (headings) + Nunito (text). Offline? Fallback fonts are in style.css -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
-  <!-- NEW: soft blurry blobs that float in the background (decoration only) -->
-  <div class="blob blob-pink" aria-hidden="true"></div>
-  <div class="blob blob-blue" aria-hidden="true"></div>
+  <!-- NEW: floating sparkles, flowers and peanuts (decoration only) -->
+  <div class="floaties" aria-hidden="true">
+    <span style="left:6%;  top:12%; animation-delay:0s;">✨</span>
+    <span style="left:88%; top:8%;  animation-delay:-2s;">🥜</span>
+    <span style="left:14%; top:46%; animation-delay:-4s;">🌸</span>
+    <span style="left:92%; top:40%; animation-delay:-1s;">✨</span>
+    <span style="left:4%;  top:78%; animation-delay:-3s;">🥜</span>
+    <span style="left:84%; top:72%; animation-delay:-5s;">🌸</span>
+    <span style="left:48%; top:92%; animation-delay:-2.5s;">✨</span>
+    <span style="left:60%; top:4%;  animation-delay:-3.5s;">💖</span>
+  </div>
 
   <main class="app">
 
     <header class="app-header">
-      <h1>Expense Tracker <span class="wiggle" aria-hidden="true">💸</span></h1>
-      <p>Track every rupee, stress-free ✨</p>
+      <h1>Anya's Expense Tracker <span class="wiggle">🌸🥜</span></h1>
+      <p>Waku waku! Let's keep track of every rupee ✨</p>
     </header>
 
-    <!-- Summary: total money + number of expenses -->
+    <!-- Summary: total, count and monthly total -->
     <section class="summary" aria-label="Summary">
       <div class="summary-box total-box">
-        <span class="summary-label">💖 Total spent</span>
+        <span class="summary-label">🥜 Total spent</span>
         <strong id="total-amount" class="summary-value">₹0</strong>
       </div>
       <div class="summary-box count-box">
         <span class="summary-label">🧾 Expenses</span>
         <strong id="expense-count" class="summary-value">0</strong>
       </div>
-      <!-- NEW: monthly summary box -->
       <div class="summary-box month-box">
-        <span class="summary-label">📅 This month (<span id="month-name">month</span>)</span>
+        <span class="summary-label">🥜 This month (<span id="month-name">month</span>)</span>
         <strong id="month-total" class="summary-value">₹0</strong>
       </div>
     </section>
@@ -49,7 +55,7 @@
 
       <form id="expense-form">
         <label for="expense-name">What did you spend on?</label>
-        <input type="text" id="expense-name" placeholder="e.g. Boba with friends" required />
+        <input type="text" id="expense-name" placeholder="e.g. Peanut snacks" required />
 
         <div class="row">
           <div>
@@ -58,15 +64,13 @@
           </div>
           <div>
             <label for="expense-category">Category</label>
-            <!-- NEW: options are now created by JavaScript (script.js) -->
             <select id="expense-category"></select>
           </div>
         </div>
 
-        <button type="submit" class="btn-add">＋ Add expense</button>
+        <button type="submit" class="btn-add">🥜 Add expense</button>
       </form>
 
-      <!-- NEW: create your own category -->
       <div class="category-add">
         <label for="new-category">🏷️ Create New Category</label>
         <div class="category-add-row">
@@ -79,10 +83,11 @@
     <!-- List -->
     <section class="card">
       <h2>🎀 Your expenses</h2>
-      <p id="empty-message" class="empty">🌷 Nothing here yet. Add your first expense above!</p>
+      <p id="empty-message" class="empty">🥜 Nothing here yet. Add your first expense above!</p>
       <ul id="expense-list" class="expense-list"></ul>
     </section>
 
+    <footer class="app-footer">Made with 💖 and lots of peanuts 🥜</footer>
   </main>
 
   <script src="script.js"></script>
