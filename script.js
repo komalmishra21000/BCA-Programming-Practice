@@ -28,6 +28,8 @@ const categoryIcons = {
   Study: "📚",
   Shopping: "🛍️",
   Travel: "🚌",
+  Beauty: "💄",   // NEW: ready-made icons for popular custom names
+  Books: "📖",
   Other: "✨" // kept so your older expenses still look right
 };
 
@@ -166,13 +168,22 @@ function formatMoney(number) {
   return "₹" + number.toLocaleString("en-IN");
 }
 
+// Finds a matching key ignoring capital letters ("books" matches "Books")
+function findKey(object, name) {
+  return Object.keys(object).find(function (key) {
+    return key.toLowerCase() === name.toLowerCase();
+  });
+}
+
 function getIcon(category) {
-  return categoryIcons[category] || "🏷️";
+  const key = findKey(categoryIcons, category);
+  return key ? categoryIcons[key] : "🏷️"; // unknown names get a tag icon
 }
 
 function getColor(category) {
-  if (categoryColors[category]) {
-    return categoryColors[category];
+  const key = findKey(categoryColors, category);
+  if (key) {
+    return categoryColors[key];
   }
   // For custom categories: use the position in the list to pick a colour
   return extraColors[categories.indexOf(category) % extraColors.length];
@@ -208,7 +219,7 @@ function renderCategories() {
 
 // ---------- 7. Add a custom category ----------
 function addCategory() {
-  const name = newCategoryInput.value.trim();
+  let name = newCategoryInput.value.trim();
 
   if (name === "") {
     alert("Please type a category name first.");
@@ -224,8 +235,11 @@ function addCategory() {
     return;
   }
 
+  // Make the first letter a capital: "books" -> "Books"
+  name = name.charAt(0).toUpperCase() + name.slice(1);
+
   categories.push(name);
-  saveCategories();
+  saveCategories();   // saved in localStorage, so it stays after refresh
   renderCategories();
 
   categoryInput.value = name; // select the new category automatically
