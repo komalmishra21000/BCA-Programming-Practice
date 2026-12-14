@@ -49,6 +49,40 @@
       </div>
     </section>
 
+    <!-- NEW: Monthly Budget -->
+    <section class="card budget-card" id="budget-card">
+      <h2>🎯 Monthly Budget</h2>
+
+      <form id="budget-form">
+        <label for="budget-input">Set your budget for this month (₹)</label>
+        <div class="category-add-row">
+          <input type="number" id="budget-input" placeholder="e.g. 5000" min="1" step="any" />
+          <button type="submit" class="btn-small">Set Budget</button>
+        </div>
+      </form>
+
+      <div class="budget-stats">
+        <div class="budget-stat">
+          <span>Total Budget</span>
+          <strong id="budget-amount">Not set</strong>
+        </div>
+        <div class="budget-stat">
+          <span>Total Spent (this month)</span>
+          <strong id="budget-spent">₹0</strong>
+        </div>
+        <div class="budget-stat">
+          <span>Remaining</span>
+          <strong id="budget-remaining">—</strong>
+        </div>
+      </div>
+
+      <!-- progress bar: fills up as you spend -->
+      <div class="progress" aria-hidden="true"><div id="budget-bar" class="progress-bar"></div></div>
+
+      <!-- red warning (hidden until you go over budget) -->
+      <p id="budget-warning" class="budget-warning" role="alert" style="display:none;"></p>
+    </section>
+
     <!-- Form -->
     <section class="card">
       <h2>🌸 Add an expense</h2>

@@ -18,6 +18,16 @@ const addCategoryBtn = document.getElementById("add-category-btn");
 const monthTotalText = document.getElementById("month-total");
 const monthNameText = document.getElementById("month-name");
 
+// NEW: elements for the monthly budget
+const budgetForm = document.getElementById("budget-form");
+const budgetInput = document.getElementById("budget-input");
+const budgetAmountText = document.getElementById("budget-amount");
+const budgetSpentText = document.getElementById("budget-spent");
+const budgetRemainingText = document.getElementById("budget-remaining");
+const budgetBar = document.getElementById("budget-bar");
+const budgetWarning = document.getElementById("budget-warning");
+const budgetCard = document.getElementById("budget-card");
+
 // ---------- 2. Icons and colours ----------
 // Icons for the default categories. Custom categories get the 🏷️ icon.
 const categoryIcons = {
@@ -126,7 +136,8 @@ function cleanExpenses(list) {
         name: item.name,
         amount: Number(item.amount), // makes sure the amount is a number, not text
         category: item.category || "Other",
-        date: item.date
+        date: item.date,
+        edited: item.edited === true // remembers if this expense was edited
       };
     });
 }
@@ -155,6 +166,12 @@ expenses.forEach(function (expense) {
   }
 });
 
+// NEW: which expense is being edited right now (null = none)
+let editingId = null;
+
+// NEW: the monthly budget (a single number). 0 means "not set yet".
+let budget = Number(readItem("budget")) || 0;
+
 // ---------- 4. Saving ----------
 function saveExpenses() {
   writeItem("expenses", JSON.stringify(expenses));
@@ -162,6 +179,11 @@ function saveExpenses() {
 
 function saveCategories() {
   writeItem("categories", JSON.stringify(categories));
+}
+
+// NEW: save the budget in localStorage
+function saveBudget() {
+  writeItem("budget", String(budget));
 }
 
 // If storage is blocked, tell the user clearly instead of failing silently
@@ -255,54 +277,179 @@ function addCategory() {
   newCategoryInput.value = "";
 }
 
+// ---------- Helper: create an element with a class and some text ----------
+function makeElement(tag, className, text) {
+  const element = document.createElement(tag);
+  element.className = className;
+  if (text !== undefined) {
+    element.textContent = text; // textContent is safe (no HTML injection)
+  }
+  return element;
+}
+
 // ---------- 8. Show everything on the screen ----------
 function renderExpenses() {
   expenseList.innerHTML = "";
+  let inputToFocus = null;
 
   expenses.forEach(function (expense) {
-    const item = document.createElement("li");
-    item.className = "expense-item";
-    item.style.borderLeftColor = getColor(expense.category); // coloured stripe
+    let item;
 
-    const iconEl = document.createElement("div");
-    iconEl.className = "expense-icon";
-    iconEl.textContent = getIcon(expense.category);
+    if (expense.id === editingId) {
+      // This expense is being edited: show the edit form
+      item = buildEditItem(expense);
+      inputToFocus = item.querySelector(".edit-name");
+    } else {
+      // Normal view
+      item = buildExpenseItem(expense);
+    }
 
-    const info = document.createElement("div");
-    info.className = "expense-info";
-
-    const nameEl = document.createElement("div");
-    nameEl.className = "expense-name";
-    nameEl.textContent = expense.name;
-
-    // NEW: show the date next to the category, e.g. "Food • 12 Dec"
-    const categoryEl = document.createElement("div");
-    categoryEl.className = "expense-category";
-    const dateText = getExpenseDate(expense).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-    categoryEl.textContent = expense.category + " • " + dateText;
-
-    info.append(nameEl, categoryEl);
-
-    const amountEl = document.createElement("div");
-    amountEl.className = "expense-amount";
-    amountEl.textContent = formatMoney(expense.amount);
-
-    // Delete button (one for every expense)
-    const deleteBtn = document.createElement("button");
-    deleteBtn.className = "btn-delete";
-    deleteBtn.textContent = "Delete";
-    deleteBtn.addEventListener("click", function () {
-      item.classList.add("removing"); // slide-out animation first
-      setTimeout(function () {
-        deleteExpense(expense.id);
-      }, 300);
-    });
-
-    item.append(iconEl, info, amountEl, deleteBtn);
     expenseList.appendChild(item);
   });
 
   updateSummary();
+
+  if (inputToFocus) {
+    inputToFocus.focus(); // put the cursor in the name box
+  }
+}
+
+// ---------- NEW: build one normal expense row ----------
+function buildExpenseItem(expense) {
+  const item = makeElement("li", "expense-item");
+  item.style.borderLeftColor = getColor(expense.category); // coloured stripe
+
+  const iconEl = makeElement("div", "expense-icon", getIcon(expense.category));
+
+  // Middle part: name, category and date added
+  const info = makeElement("div", "expense-info");
+  const nameEl = makeElement("div", "expense-name", expense.name);
+  const categoryEl = makeElement("div", "expense-category", expense.category);
+
+  // Full date and time, e.g. "12 Dec 2026, 6:27 pm"
+  let dateText = getExpenseDate(expense).toLocaleString("en-IN", {
+    day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit"
+  });
+  if (expense.edited) {
+    dateText += " • ✏️ edited";
+  }
+  const dateEl = makeElement("div", "expense-date", "Added: " + dateText);
+  info.append(nameEl, categoryEl, dateEl);
+
+  const amountEl = makeElement("div", "expense-amount", formatMoney(expense.amount));
+
+  // Buttons: Edit and Delete
+  const actions = makeElement("div", "expense-actions");
+
+  const editBtn = makeElement("button", "btn-edit", "Edit");
+  editBtn.addEventListener("click", function () {
+    editingId = expense.id; // remember which expense we are editing
+    renderExpenses();       // redraw: this row becomes a form
+  });
+
+  const deleteBtn = makeElement("button", "btn-delete", "Delete");
+  deleteBtn.addEventListener("click", function () {
+    item.classList.add("removing"); // slide-out animation first
+    setTimeout(function () {
+      deleteExpense(expense.id);
+    }, 300);
+  });
+
+  actions.append(editBtn, deleteBtn);
+  item.append(iconEl, info, amountEl, actions);
+  return item;
+}
+
+// ---------- NEW: build the edit form for one expense ----------
+function buildEditItem(expense) {
+  const item = makeElement("li", "expense-item editing");
+  item.style.borderLeftColor = getColor(expense.category);
+
+  const editForm = makeElement("div", "edit-form");
+
+  // Name box (starts with the current name)
+  const nameField = makeElement("input", "edit-name");
+  nameField.type = "text";
+  nameField.value = expense.name;
+  nameField.maxLength = 60;
+
+  // Amount box
+  const amountField = makeElement("input", "edit-amount");
+  amountField.type = "number";
+  amountField.min = "1";
+  amountField.step = "any";
+  amountField.value = expense.amount;
+
+  // Category dropdown (same list as the main form)
+  const categoryField = makeElement("select", "edit-category");
+  categories.forEach(function (category) {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = getIcon(category) + " " + category;
+    categoryField.appendChild(option);
+  });
+  categoryField.value = expense.category;
+
+  const row = makeElement("div", "edit-row");
+  row.append(amountField, categoryField);
+
+  // Save and Cancel buttons
+  const buttons = makeElement("div", "edit-buttons");
+  const saveBtn = makeElement("button", "btn-save", "💾 Save");
+  const cancelBtn = makeElement("button", "btn-cancel", "Cancel");
+
+  saveBtn.addEventListener("click", function () {
+    saveEdit(expense.id, nameField.value, amountField.value, categoryField.value);
+  });
+  cancelBtn.addEventListener("click", cancelEdit);
+
+  // Keyboard shortcuts: Enter = save, Escape = cancel
+  editForm.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      saveEdit(expense.id, nameField.value, amountField.value, categoryField.value);
+    } else if (event.key === "Escape") {
+      cancelEdit();
+    }
+  });
+
+  buttons.append(cancelBtn, saveBtn);
+  editForm.append(nameField, row, buttons);
+  item.appendChild(editForm);
+  return item;
+}
+
+// ---------- NEW: save the changes of an edited expense ----------
+function saveEdit(id, newName, newAmount, newCategory) {
+  const name = newName.trim();
+  const amount = parseFloat(newAmount);
+
+  // Same checks as when adding an expense
+  if (name === "" || isNaN(amount) || amount <= 0) {
+    alert("Oops! Please enter a name and an amount greater than 0 🥜");
+    return;
+  }
+
+  // Find the expense with this id and change its details
+  expenses.forEach(function (expense) {
+    if (expense.id === id) {
+      expense.name = name;
+      expense.amount = amount;
+      expense.category = newCategory;
+      expense.edited = true; // so we can show "edited" in the history
+      // expense.date is NOT changed: it stays the original "date added"
+    }
+  });
+
+  editingId = null;
+  saveExpenses();    // save to localStorage
+  renderExpenses();  // redraw: totals, count, monthly summary and budget update automatically
+}
+
+// ---------- NEW: cancel editing ----------
+function cancelEdit() {
+  editingId = null;
+  renderExpenses();
 }
 
 // ---------- 9. Update total, count and monthly total ----------
@@ -330,7 +477,67 @@ function updateSummary() {
   bumpElement(expenseCountText);
   bumpElement(monthTotalText);
 
+  renderBudget(monthTotal); // NEW: update the budget card using this month's spending
+
   emptyMessage.style.display = expenses.length === 0 ? "block" : "none";
+}
+
+// ---------- NEW: Show budget, spent, remaining and the red warning ----------
+function renderBudget(monthTotal) {
+  budgetSpentText.textContent = formatMoney(monthTotal);
+
+  // No budget yet: show a neutral state
+  if (budget <= 0) {
+    budgetAmountText.textContent = "Not set";
+    budgetRemainingText.textContent = "—";
+    budgetRemainingText.classList.remove("negative");
+    budgetBar.style.width = "0%";
+    budgetBar.classList.remove("over");
+    budgetWarning.style.display = "none";
+    budgetSpentText.classList.remove("negative");
+    budgetCard.classList.remove("over-budget");
+    return;
+  }
+
+  const remaining = budget - monthTotal;
+  const percent = Math.min(100, (monthTotal / budget) * 100); // never wider than the bar
+
+  budgetAmountText.textContent = formatMoney(budget);
+  budgetBar.style.width = percent + "%";
+
+  if (remaining < 0) {
+    // Over budget: red text, red bar and a warning message
+    budgetRemainingText.textContent = "-" + formatMoney(Math.abs(remaining));
+    budgetRemainingText.classList.add("negative");
+    budgetBar.classList.add("over");
+    budgetWarning.textContent = "⚠️ Warning! You are over budget by " + formatMoney(Math.abs(remaining)) + " this month.";
+    budgetWarning.style.display = "block";
+    budgetSpentText.classList.add("negative");   // highlight the exceeded amount in red
+    budgetCard.classList.add("over-budget");     // red border around the whole card
+  } else {
+    budgetRemainingText.textContent = formatMoney(remaining);
+    budgetRemainingText.classList.remove("negative");
+    budgetBar.classList.remove("over");
+    budgetWarning.style.display = "none";
+    budgetSpentText.classList.remove("negative");
+    budgetCard.classList.remove("over-budget");
+  }
+}
+
+// ---------- NEW: Set the budget ----------
+function setBudget(event) {
+  event.preventDefault();
+
+  const amount = parseFloat(budgetInput.value);
+
+  if (isNaN(amount) || amount <= 0) {
+    alert("Please enter a budget greater than 0 🥜");
+    return;
+  }
+
+  budget = amount;
+  saveBudget();
+  updateSummary(); // recalculates everything, including the warning
 }
 
 // ---------- 10. Add a new expense ----------
@@ -365,6 +572,9 @@ function addExpense(event) {
 
 // ---------- 11. Delete one expense ----------
 function deleteExpense(id) {
+  if (editingId === id) {
+    editingId = null;
+  }
   expenses = expenses.filter(function (expense) {
     return expense.id !== id;
   });
@@ -376,6 +586,7 @@ function deleteExpense(id) {
 // ---------- 12. Events ----------
 form.addEventListener("submit", addExpense);
 addCategoryBtn.addEventListener("click", addCategory);
+budgetForm.addEventListener("submit", setBudget); // NEW
 
 // Pressing Enter inside the category box also adds the category
 newCategoryInput.addEventListener("keydown", function (event) {
@@ -386,6 +597,10 @@ newCategoryInput.addEventListener("keydown", function (event) {
 });
 
 // ---------- 13. Start ----------
+if (budget > 0) {
+  budgetInput.value = budget; // NEW: show the saved budget inside the box
+}
+
 saveCategories();   // makes sure the default list is stored on first visit
 saveExpenses();     // makes sure the cleaned-up expenses are stored too
 renderCategories();
