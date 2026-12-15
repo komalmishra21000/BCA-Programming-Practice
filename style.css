@@ -1,209 +1,254 @@
-/* ---------- 1. Variables: pink, white, black and gold ---------- */
+/* ==========================================================
+   Pocket Flow - style.css
+   Soft pink + lavender + purple, glass cards, clean and minimal
+   ========================================================== */
+
+/* ---------- 1. Variables (change colours here) ---------- */
 :root {
-  --pink: #ff8fb8;
-  --pink-soft: #ffd6e7;
-  --pink-pale: #fff0f6;
-  --gold: #f2b632;
-  --gold-soft: #ffe08a;
-  --ink: #2a2128;               /* soft black for text */
-  --muted: #8a6f7c;
-  --white: #ffffff;
-  --danger: #e5486f;
-  --shadow: 0 8px 0 rgba(255, 143, 184, 0.25), 0 14px 30px rgba(255, 143, 184, 0.25);
+  --purple: #8b5cf6;
+  --purple-dark: #7c3aed;
+  --lavender: #c4b5fd;
+  --pink: #f9a8d4;
+  --pink-deep: #ec4899;
+  --ink: #2e2347;              /* main text */
+  --muted: #7c7396;            /* softer text */
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-strong: rgba(255, 255, 255, 0.85);
+  --border: rgba(255, 255, 255, 0.85);
+  --line: rgba(139, 92, 246, 0.16);
+  --danger: #e11d48;
+  --shadow: 0 10px 30px rgba(139, 92, 246, 0.12);
+  --shadow-hover: 0 16px 36px rgba(139, 92, 246, 0.22);
+  --radius: 24px;
 }
 
-/* ---------- 2. Reset ---------- */
+/* ---------- 2. Reset + page background ---------- */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--ink);
   line-height: 1.5;
   min-height: 100vh;
-  /* light pastel background: pink -> cream -> pink */
-  background: linear-gradient(160deg, #fff0f6, #ffe3ef 45%, #fff6dc 75%, #fff0f6);
-  background-size: 200% 200%;
-  animation: bgShift 20s ease infinite;
-  overflow-x: hidden;
+  background: linear-gradient(160deg, #fdf2f8 0%, #f3e8ff 50%, #ede9fe 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- 3. Floating decorations ---------- */
-.floaties { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-.floaties span {
-  position: absolute;
-  font-size: 1.7rem;
-  opacity: 0.7;
-  animation: floaty 7s ease-in-out infinite;
+/* soft glowing shapes behind the cards (makes the glass effect visible) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(420px circle at 8% 6%, rgba(249, 168, 212, 0.55), transparent 70%),
+    radial-gradient(480px circle at 95% 30%, rgba(196, 181, 253, 0.6), transparent 70%),
+    radial-gradient(420px circle at 20% 95%, rgba(167, 139, 250, 0.35), transparent 70%);
 }
 
-/* ---------- 4. Layout ---------- */
-.app { max-width: 640px; margin: 0 auto; padding: 40px 16px 56px; }
-
-.app-header { text-align: center; margin-bottom: 26px; animation: popIn 0.7s ease both; }
-.app-header h1 {
-  font-family: "Fredoka", "Nunito", sans-serif;
-  font-size: 2.3rem;
-  font-weight: 600;
-  color: var(--ink);
-  text-shadow: 3px 3px 0 var(--pink-soft);   /* cute sticker look */
+/* ---------- 3. Layout ---------- */
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: calc(36px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom));
 }
-.app-header p { color: var(--muted); margin-top: 6px; font-weight: 600; }
-.wiggle { display: inline-block; animation: wiggle 2.5s ease-in-out infinite; }
 
-/* ---------- 5. Summary boxes ---------- */
-.summary { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 22px; }
+/* ---------- 4. Header ---------- */
+.app-header { text-align: center; margin-bottom: 28px; animation: rise 0.6s ease both; }
+
+.logo {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--pink-deep), var(--purple));
+  box-shadow: 0 10px 24px rgba(139, 92, 246, 0.35);
+}
+.app-header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; }
+.app-header p { color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+/* ---------- 5. Summary tiles ---------- */
+.summary { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 12px; margin-bottom: 18px; }
 
 .summary-box {
-  position: relative;
-  border-radius: 28px;
-  padding: 20px;
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  border: 3px solid var(--white);
   box-shadow: var(--shadow);
-  transition: transform 0.3s ease;
-  animation: popIn 0.7s ease 0.1s both;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  animation: rise 0.6s ease 0.08s both;
 }
-.summary-box:hover { transform: translateY(-4px) rotate(-1deg); }
+.summary-box:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.summary-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.summary-value { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 2px; overflow-wrap: anywhere; }
 
-.total-box { background: linear-gradient(135deg, #ffc2da, #ff8fb8); color: var(--ink); }
-.count-box { background: var(--ink); color: var(--gold-soft); }
-.month-box { grid-column: 1 / -1; background: linear-gradient(135deg, var(--gold-soft), var(--gold)); color: var(--ink); }
-
-.summary-label { font-size: 0.92rem; font-weight: 700; }
-.summary-value {
-  font-family: "Fredoka", "Nunito", sans-serif;
-  font-size: 2.2rem;
-  line-height: 1.2;
-  margin-top: 4px;
-}
+/* the main tile has a purple gradient */
+.total-box { background: linear-gradient(135deg, var(--purple), var(--pink-deep)); border-color: transparent; }
+.total-box .summary-label { color: rgba(255, 255, 255, 0.85); }
+.total-box .summary-value { color: #fff; }
 .bump { animation: bump 0.4s ease; }
 
-/* ---------- 6. Cards ---------- */
+/* ---------- 6. Glass cards ---------- */
 .card {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 3px dashed var(--pink-soft);        /* sticker-like dashed edge */
-  border-radius: 28px;
-  padding: 24px;
-  margin-bottom: 22px;
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  margin-bottom: 18px;
   box-shadow: var(--shadow);
-  animation: popIn 0.7s ease 0.2s both;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  animation: rise 0.6s ease 0.15s both;
 }
-.card h2 { font-family: "Fredoka", "Nunito", sans-serif; font-size: 1.25rem; margin-bottom: 14px; }
+.card h2 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 12px; }
+.muted-text { color: var(--muted); font-size: 0.92rem; }
 
-/* ---------- 7. Form ---------- */
-label { display: block; font-size: 0.9rem; font-weight: 700; margin: 12px 0 6px; }
+/* ---------- 7. Forms ---------- */
+label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin: 12px 0 6px; }
 
 input, select {
   width: 100%;
-  padding: 12px 14px;
+  min-height: 46px;                 /* big enough to tap on a phone */
+  padding: 11px 14px;
   font-size: 1rem;
   font-family: inherit;
   color: var(--ink);
-  background: var(--pink-pale);
-  border: 2px solid var(--pink-soft);
-  border-radius: 16px;
-  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+  background: var(--glass-strong);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-input::placeholder { color: #c3a2b2; }
-input:hover, select:hover { transform: translateY(-1px); }
-input:focus, select:focus {
-  outline: none;
-  border-color: var(--gold);
-  box-shadow: 0 0 0 4px rgba(242, 182, 50, 0.3);
-}
+input::placeholder { color: #b0a6cc; }
+input:hover, select:hover { border-color: var(--lavender); }
+input:focus, select:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.18); }
 
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.inline-row { display: flex; gap: 10px; }
 
-/* black button with gold text */
-.btn-add {
+button { font-family: inherit; cursor: pointer; border: none; min-height: 44px; }
+button:focus-visible { outline: 3px solid var(--lavender); outline-offset: 2px; }
+
+.btn-primary {
   width: 100%;
-  margin-top: 22px;
+  margin-top: 20px;
   padding: 14px;
-  font-family: "Fredoka", "Nunito", sans-serif;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--gold-soft);
-  background: var(--ink);
-  border: none;
-  border-radius: 20px;
-  cursor: pointer;
-  box-shadow: 0 5px 0 var(--pink);
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-.btn-add:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--pink); }
-.btn-add:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--pink); }
-.btn-add:focus-visible, .btn-small:focus-visible, .btn-delete:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-
-/* ---------- 8. Custom category ---------- */
-.category-add { margin-top: 22px; padding-top: 6px; border-top: 2px dotted var(--pink-soft); }
-.category-add-row { display: flex; gap: 10px; }
-.btn-small {
-  padding: 0 18px;
-  white-space: nowrap;
-  font-family: inherit;
+  font-size: 1rem;
   font-weight: 700;
-  color: var(--ink);
-  background: linear-gradient(135deg, var(--gold-soft), var(--gold));
-  border: none;
+  color: #fff;
+  background: linear-gradient(135deg, var(--purple), var(--pink-deep));
   border-radius: 16px;
-  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(139, 92, 246, 0.35);
   transition: transform 0.2s, box-shadow 0.2s;
 }
-.btn-small:hover { transform: translateY(-2px) rotate(-1deg); box-shadow: 0 8px 16px rgba(242, 182, 50, 0.45); }
-.btn-small:active { transform: scale(0.96); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(139, 92, 246, 0.45); }
+.btn-primary:active { transform: scale(0.98); }
 
-
-/* ---------- NEW: Monthly budget ---------- */
-.budget-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
-.budget-stat {
-  background: var(--pink-pale);
-  border: 2px solid var(--pink-soft);
-  border-radius: 18px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.btn-secondary {
+  padding: 0 18px;
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--purple-dark);
+  background: rgba(139, 92, 246, 0.12);
+  border-radius: 14px;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
 }
-.budget-stat span { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
-.budget-stat strong { font-family: "Fredoka", "Nunito", sans-serif; font-size: 1.15rem; overflow-wrap: anywhere; }
+.btn-secondary:hover { background: var(--purple); color: #fff; transform: translateY(-1px); }
+
+.category-add { margin-top: 20px; padding-top: 4px; border-top: 1px solid var(--line); }
+
+/* ---------- 8. Budget ---------- */
+.budget-card.over-budget { border-color: var(--danger); box-shadow: 0 10px 30px rgba(225, 29, 72, 0.18); }
+
+.budget-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+.budget-stat { background: var(--glass-strong); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; min-width: 0; }
+.budget-stat span { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+.budget-stat strong { font-size: 1.05rem; font-weight: 800; overflow-wrap: anywhere; }
 .budget-stat strong.negative { color: var(--danger); }
 
-.progress { height: 14px; margin-top: 16px; background: var(--pink-pale); border: 2px solid var(--pink-soft); border-radius: 999px; overflow: hidden; }
-.progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--pink)); border-radius: 999px; transition: width 0.6s ease; }
+.progress { height: 10px; margin-top: 16px; background: rgba(139, 92, 246, 0.12); border-radius: 999px; overflow: hidden; }
+.progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--lavender), var(--purple), var(--pink-deep)); border-radius: 999px; transition: width 0.6s ease; }
 .progress-bar.over { background: var(--danger); }
 
 .budget-warning {
   margin-top: 14px;
   padding: 12px 14px;
+  font-size: 0.92rem;
   font-weight: 700;
-  color: #c0203f;
-  background: #ffe3e9;
-  border: 2px solid var(--danger);
-  border-radius: 16px;
+  color: #be123c;
+  background: #ffe4e6;
+  border: 1px solid #fda4af;
+  border-radius: 14px;
   animation: shake 0.5s ease;
 }
-@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
-/* ---------- 9. Expense list ---------- */
-.expense-list { list-style: none; }
+/* ---------- 9. Pie chart ---------- */
+.chart-wrap { display: flex; align-items: center; gap: 24px; }
+.pie {
+  width: 180px;
+  height: 180px;
+  flex-shrink: 0;
+  border-radius: 50%;                       /* turns the square into a circle */
+  border: 4px solid #fff;
+  box-shadow: var(--shadow);
+  transition: transform 0.4s ease;
+}
+.pie:hover { transform: scale(1.04) rotate(4deg); }
+
+.legend { list-style: none; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.legend-item { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.legend-name { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legend-value { font-weight: 700; white-space: nowrap; }
+.legend-percent { color: var(--muted); font-size: 0.8rem; width: 42px; text-align: right; }
+
+/* ---------- 10. Search + filter ---------- */
+.list-tools { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-bottom: 14px; }
+
+/* ---------- 11. Empty state ---------- */
+.empty-state { text-align: center; padding: 28px 12px; animation: rise 0.6s ease both; }
+.empty-icon {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 12px;
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  background: linear-gradient(135deg, #fce7f3, #ede9fe);
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+  animation: float 3.5s ease-in-out infinite;
+}
+.empty-state h3 { font-size: 1.1rem; font-weight: 700; }
+.empty-state p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+.no-results { text-align: center; padding: 16px 0; }
+
+/* ---------- 12. Expense cards ---------- */
+.expense-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 
 .expense-item {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
-  margin-bottom: 10px;
-  background: var(--white);
+  padding: 12px 14px;
+  background: var(--glass-strong);
+  border: 1px solid var(--line);
   border-radius: 20px;
-  border: 2px solid var(--pink-soft);
-  border-left: 8px solid var(--pink);          /* colour set by JavaScript */
-  transition: transform 0.25s, box-shadow 0.25s;
-  animation: slideIn 0.45s ease both;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  animation: slideIn 0.4s ease both;
 }
-.expense-item:hover { transform: translateX(4px) scale(1.01); box-shadow: 0 8px 20px rgba(255, 143, 184, 0.3); }
+.expense-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
 
 .expense-icon {
   width: 46px;
@@ -211,94 +256,80 @@ input:focus, select:focus {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  font-size: 1.5rem;
-  border-radius: 50%;                          /* round bubble */
-  background: var(--pink-pale);
-  border: 2px solid var(--pink-soft);
-  transition: transform 0.3s;
+  font-size: 1.35rem;
+  border-radius: 16px;                      /* background colour is set by JavaScript */
+  transition: transform 0.3s ease;
 }
-.expense-item:hover .expense-icon { transform: rotate(-12deg) scale(1.15); }
+.expense-item:hover .expense-icon { transform: scale(1.1); }
 
 .expense-info { flex: 1; min-width: 0; }
 .expense-name { font-weight: 700; overflow-wrap: anywhere; }
-.expense-category { font-size: 0.8rem; color: var(--muted); }
-.expense-amount { font-weight: 800; white-space: nowrap; }
+.expense-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 3px; }
+.expense-category { font-size: 0.72rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+.expense-date { font-size: 0.74rem; color: var(--muted); }
+.expense-amount { font-size: 1.05rem; font-weight: 800; white-space: nowrap; }
 
-.btn-delete {
-  border: none;
-  background: rgba(229, 72, 111, 0.12);
-  color: var(--danger);
-  font-family: inherit;
-  font-weight: 700;
-  border-radius: 14px;
-  padding: 8px 12px;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s, transform 0.2s;
-}
-.btn-delete:hover { background: var(--danger); color: #fff; transform: scale(1.08) rotate(-2deg); }
-
-.expense-item.removing { animation: slideOut 0.3s ease forwards; }
-.empty { color: var(--muted); text-align: center; padding: 8px 0; font-weight: 600; }
-.app-footer { text-align: center; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
-
-
-/* ---------- NEW: highlight the budget card when you go over ---------- */
-.budget-card { transition: border-color 0.3s, box-shadow 0.3s; }
-.budget-card.over-budget { border-color: var(--danger); box-shadow: 0 8px 0 rgba(229, 72, 111, 0.25), 0 14px 30px rgba(229, 72, 111, 0.25); }
-
-/* ---------- NEW: expense history details + Edit button ---------- */
-.expense-date { font-size: 0.75rem; color: var(--muted); opacity: 0.85; }
 .expense-actions { display: flex; gap: 6px; }
-
-.btn-edit, .btn-save, .btn-cancel {
-  border: none;
-  font-family: inherit;
+.btn-edit, .btn-delete, .btn-save, .btn-cancel {
+  padding: 0 12px;
+  min-height: 38px;
+  font-size: 0.82rem;
   font-weight: 700;
-  border-radius: 14px;
-  padding: 8px 12px;
-  font-size: 0.85rem;
-  cursor: pointer;
+  border-radius: 12px;
   transition: background 0.2s, color 0.2s, transform 0.2s;
 }
-.btn-edit { background: rgba(242, 182, 50, 0.2); color: #8a6200; }
-.btn-edit:hover { background: var(--gold); color: var(--ink); transform: scale(1.08) rotate(2deg); }
-.btn-save { background: var(--ink); color: var(--gold-soft); }
-.btn-save:hover { transform: scale(1.06); box-shadow: 0 4px 0 var(--pink); }
-.btn-cancel { background: var(--pink-pale); color: var(--muted); border: 2px solid var(--pink-soft); }
-.btn-cancel:hover { background: var(--pink-soft); transform: scale(1.06); }
-.btn-edit:focus-visible, .btn-save:focus-visible, .btn-cancel:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.btn-edit { color: var(--purple-dark); background: rgba(139, 92, 246, 0.12); }
+.btn-edit:hover { background: var(--purple); color: #fff; transform: translateY(-1px); }
+.btn-delete { color: var(--danger); background: rgba(225, 29, 72, 0.1); }
+.btn-delete:hover { background: var(--danger); color: #fff; transform: translateY(-1px); }
+.btn-save { color: #fff; background: linear-gradient(135deg, var(--purple), var(--pink-deep)); }
+.btn-save:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(139, 92, 246, 0.4); }
+.btn-cancel { color: var(--muted); background: rgba(124, 115, 150, 0.12); }
+.btn-cancel:hover { background: rgba(124, 115, 150, 0.25); }
 
-/* the little form that appears while editing */
-.expense-item.editing { background: #fffaf0; border-color: var(--gold); border-left-color: var(--gold) !important; }
+/* edit form (appears inside the card while editing) */
+.expense-item.editing { border-color: var(--purple); box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.12); }
 .edit-form { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.edit-form input, .edit-form select { padding: 9px 12px; font-size: 0.95rem; }
 .edit-buttons { display: flex; gap: 8px; justify-content: flex-end; }
 
-/* ---------- 10. Animations ---------- */
-@keyframes bgShift  { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-@keyframes floaty   { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-22px) rotate(10deg); } }
-@keyframes popIn    { from { opacity: 0; transform: translateY(20px) scale(0.96); } to { opacity: 1; transform: none; } }
-@keyframes slideIn  { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
-@keyframes slideOut { to   { opacity: 0; transform: translateX(40px) scale(0.9); } }
-@keyframes wiggle   { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
-@keyframes bump     { 50% { transform: scale(1.18); } }
+.expense-item.removing { animation: slideOut 0.3s ease forwards; }
+.app-footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 8px; }
 
+/* ---------- 13. Animations ---------- */
+@keyframes rise     { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes slideIn  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes slideOut { to   { opacity: 0; transform: translateX(40px) scale(0.95); } }
+@keyframes bump     { 50% { transform: scale(1.12); } }
+@keyframes float    { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes shake    { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* people who turned animations off on their device get none */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ---------- 11. Mobile ---------- */
-@media (max-width: 480px) {
-  .app { padding: 28px 12px 40px; }
-  .app-header h1 { font-size: 1.75rem; }
-  .summary, .row { grid-template-columns: 1fr; }
-  .card { padding: 18px; }
-  .budget-stat strong { font-size: 1rem; }
+/* ---------- 14. Mobile (app-like) ---------- */
+@media (max-width: 560px) {
+  .app { padding-left: 12px; padding-right: 12px; }
+  .app-header h1 { font-size: 1.7rem; }
+
+  .summary { grid-template-columns: 1fr 1fr; }
+  .total-box { grid-column: 1 / -1; }          /* big tile on top, two small below */
+
+  .card { padding: 18px; border-radius: 22px; }
+  .row, .edit-row, .list-tools { grid-template-columns: 1fr; }
+  .budget-stat strong { font-size: 0.95rem; }
+
+  /* chart: pie on top, legend below */
+  .chart-wrap { flex-direction: column; }
+  .pie { width: 170px; height: 170px; }
+  .legend { width: 100%; }
+
+  /* expense card: info + amount on the first line, buttons below */
   .expense-item { flex-wrap: wrap; }
-  .expense-info { flex-basis: calc(100% - 64px); }
-  .expense-amount { margin-left: 58px; flex: 1; }
-  .edit-row { grid-template-columns: 1fr; }
-  .floaties span { font-size: 1.3rem; }
+  .expense-info { flex-basis: calc(100% - 140px); }
+  .expense-actions { width: 100%; }
+  .expense-actions button { flex: 1; }
+  .edit-buttons button { flex: 1; }
 }

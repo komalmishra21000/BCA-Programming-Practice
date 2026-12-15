@@ -10,7 +10,15 @@ const categoryInput = document.getElementById("expense-category");
 const expenseList = document.getElementById("expense-list");
 const totalAmountText = document.getElementById("total-amount");
 const expenseCountText = document.getElementById("expense-count");
-const emptyMessage = document.getElementById("empty-message");
+// NEW: elements for search, filter, empty state and the pie chart
+const searchInput = document.getElementById("search-input");
+const filterSelect = document.getElementById("filter-category");
+const emptyState = document.getElementById("empty-state");
+const noResults = document.getElementById("no-results");
+const pieChart = document.getElementById("pie-chart");
+const chartLegend = document.getElementById("chart-legend");
+const chartEmpty = document.getElementById("chart-empty");
+const chartWrap = document.getElementById("chart-wrap");
 
 // NEW: elements for custom categories and the monthly summary
 const newCategoryInput = document.getElementById("new-category");
@@ -45,20 +53,20 @@ const categoryIcons = {
 
 // Stripe colours for the default categories
 const categoryColors = {
-  Food: "#ffb04d",
-  Snacks: "#ffd166",
-  Entertainment: "#c58bff",
-  Study: "#7fa8ff",
-  Beauty: "#ff8fb8",
-  Health: "#5fd3b0",
-  Travel: "#6ec6ff",
-  Shopping: "#ff7eb6",
-  Books: "#b08968",
-  Other: "#d9b8c9"
+  Food: "#f472b6",
+  Snacks: "#fbbf24",
+  Entertainment: "#a78bfa",
+  Study: "#60a5fa",
+  Beauty: "#fb7185",
+  Health: "#34d399",
+  Travel: "#38bdf8",
+  Shopping: "#c084fc",
+  Books: "#94a3b8",
+  Other: "#cbd5e1"
 };
 
 // Colours used for custom categories (picked automatically)
-const extraColors = ["#ff8fb8", "#f2b632", "#c58bff", "#5fd3b0", "#ffb04d", "#f9a8d4"];
+const extraColors = ["#f9a8d4", "#818cf8", "#2dd4bf", "#fb923c", "#e879f9", "#a3e635"];
 
 // ---------- 3. Storage layer (the part that fixes the bug) ----------
 // Some browsers/previews block localStorage (private mode, strict privacy
@@ -169,6 +177,11 @@ expenses.forEach(function (expense) {
 // NEW: which expense is being edited right now (null = none)
 let editingId = null;
 
+// NEW: what the user typed in the search box, and the chosen filter.
+// "__all__" means "All Categories".
+let searchTerm = "";
+let filterCategory = "__all__";
+
 // NEW: the monthly budget (a single number). 0 means "not set yet".
 let budget = Number(readItem("budget")) || 0;
 
@@ -246,6 +259,33 @@ function renderCategories() {
   if (categories.includes(selected)) {
     categoryInput.value = selected; // put the choice back
   }
+
+  renderFilterOptions(); // NEW: keep the filter dropdown in sync
+}
+
+// ---------- NEW: fill the filter dropdown ("All Categories" + every category) ----------
+function renderFilterOptions() {
+  filterSelect.innerHTML = "";
+
+  const allOption = document.createElement("option");
+  allOption.value = "__all__";
+  allOption.textContent = "All Categories";
+  filterSelect.appendChild(allOption);
+
+  categories.forEach(function (category) {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = getIcon(category) + " " + category;
+    filterSelect.appendChild(option);
+  });
+
+  // Keep the current filter selected (unless that category no longer exists)
+  if (filterCategory === "__all__" || categories.includes(filterCategory)) {
+    filterSelect.value = filterCategory;
+  } else {
+    filterCategory = "__all__";
+    filterSelect.value = "__all__";
+  }
 }
 
 // ---------- 7. Add a custom category ----------
@@ -287,54 +327,133 @@ function makeElement(tag, className, text) {
   return element;
 }
 
-// ---------- 8. Show everything on the screen ----------
+// ---------- 8. Redraw everything ----------
+// Called after add, edit and delete, so the list, totals, budget and pie chart always match.
 function renderExpenses() {
+  renderList();
+  updateSummary();
+  renderChart();
+}
+
+// ---------- NEW: draw only the expense list (used by search and filter too) ----------
+function renderList() {
   expenseList.innerHTML = "";
   let inputToFocus = null;
 
-  expenses.forEach(function (expense) {
+  const term = searchTerm.trim().toLowerCase();
+
+  // Keep only expenses that match BOTH the search words and the chosen category
+  const visible = expenses.filter(function (expense) {
+    const categoryMatches = filterCategory === "__all__" || expense.category === filterCategory;
+    const nameMatches = expense.name.toLowerCase().includes(term);
+    return categoryMatches && nameMatches;
+  });
+
+  // Show newest expenses first (slice() copies the array, reverse() flips it)
+  visible.slice().reverse().forEach(function (expense) {
     let item;
 
     if (expense.id === editingId) {
-      // This expense is being edited: show the edit form
-      item = buildEditItem(expense);
+      item = buildEditItem(expense);          // this expense is being edited
       inputToFocus = item.querySelector(".edit-name");
     } else {
-      // Normal view
-      item = buildExpenseItem(expense);
+      item = buildExpenseItem(expense);       // normal card
     }
 
     expenseList.appendChild(item);
   });
 
-  updateSummary();
+  // Empty state: no expenses at all.  No results: expenses exist, but none match.
+  emptyState.style.display = expenses.length === 0 ? "block" : "none";
+  noResults.style.display = expenses.length > 0 && visible.length === 0 ? "block" : "none";
 
   if (inputToFocus) {
-    inputToFocus.focus(); // put the cursor in the name box
+    inputToFocus.focus();
   }
+}
+
+// ---------- NEW: draw the pie chart ----------
+function renderChart() {
+  // 1. Add up the spending of each category: { Food: 350, Travel: 120, ... }
+  const totals = {};
+  let grandTotal = 0;
+  expenses.forEach(function (expense) {
+    totals[expense.category] = (totals[expense.category] || 0) + expense.amount;
+    grandTotal += expense.amount;
+  });
+
+  chartLegend.innerHTML = "";
+
+  // 2. Nothing to show yet
+  if (grandTotal <= 0) {
+    chartWrap.style.display = "none";
+    chartEmpty.style.display = "block";
+    return;
+  }
+  chartWrap.style.display = "flex";
+  chartEmpty.style.display = "none";
+
+  // 3. Biggest categories first
+  const names = Object.keys(totals).sort(function (a, b) {
+    return totals[b] - totals[a];
+  });
+
+  // 4. Build the CSS "conic-gradient": each slice gets a start% and end%
+  //    Example: "#f472b6 0% 40%, #60a5fa 40% 100%"
+  const slices = [];
+  let start = 0;
+
+  names.forEach(function (name) {
+    const percent = (totals[name] / grandTotal) * 100;
+    const end = start + percent;
+    const color = getColor(name);
+    slices.push(color + " " + start + "% " + end + "%");
+    start = end;
+
+    // 5. One legend row for each category
+    const row = makeElement("li", "legend-item");
+    const dot = makeElement("span", "legend-dot");
+    dot.style.background = color;
+    row.append(
+      dot,
+      makeElement("span", "legend-name", getIcon(name) + " " + name),
+      makeElement("span", "legend-value", formatMoney(totals[name])),
+      makeElement("span", "legend-percent", Math.round(percent) + "%")
+    );
+    chartLegend.appendChild(row);
+  });
+
+  pieChart.style.background = "conic-gradient(" + slices.join(", ") + ")";
+  pieChart.setAttribute("aria-label", "Spending by category. Total " + formatMoney(grandTotal));
 }
 
 // ---------- NEW: build one normal expense row ----------
 function buildExpenseItem(expense) {
   const item = makeElement("li", "expense-item");
-  item.style.borderLeftColor = getColor(expense.category); // coloured stripe
+  const color = getColor(expense.category);
 
+  // Round icon with a soft tint of the category colour (the "33" makes it transparent)
   const iconEl = makeElement("div", "expense-icon", getIcon(expense.category));
+  iconEl.style.background = color + "33";
 
   // Middle part: name, category and date added
   const info = makeElement("div", "expense-info");
   const nameEl = makeElement("div", "expense-name", expense.name);
-  const categoryEl = makeElement("div", "expense-category", expense.category);
+  // Category shown as a small coloured pill
+  const categoryEl = makeElement("span", "expense-category", expense.category);
+  categoryEl.style.background = color + "33";
 
   // Full date and time, e.g. "12 Dec 2026, 6:27 pm"
   let dateText = getExpenseDate(expense).toLocaleString("en-IN", {
     day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit"
   });
   if (expense.edited) {
-    dateText += " • ✏️ edited";
+    dateText += " · Edited";
   }
   const dateEl = makeElement("div", "expense-date", "Added: " + dateText);
-  info.append(nameEl, categoryEl, dateEl);
+  const meta = makeElement("div", "expense-meta");
+  meta.append(categoryEl, dateEl);
+  info.append(nameEl, meta);
 
   const amountEl = makeElement("div", "expense-amount", formatMoney(expense.amount));
 
@@ -363,7 +482,6 @@ function buildExpenseItem(expense) {
 // ---------- NEW: build the edit form for one expense ----------
 function buildEditItem(expense) {
   const item = makeElement("li", "expense-item editing");
-  item.style.borderLeftColor = getColor(expense.category);
 
   const editForm = makeElement("div", "edit-form");
 
@@ -395,7 +513,7 @@ function buildEditItem(expense) {
 
   // Save and Cancel buttons
   const buttons = makeElement("div", "edit-buttons");
-  const saveBtn = makeElement("button", "btn-save", "💾 Save");
+  const saveBtn = makeElement("button", "btn-save", "Save");
   const cancelBtn = makeElement("button", "btn-cancel", "Cancel");
 
   saveBtn.addEventListener("click", function () {
@@ -426,7 +544,7 @@ function saveEdit(id, newName, newAmount, newCategory) {
 
   // Same checks as when adding an expense
   if (name === "" || isNaN(amount) || amount <= 0) {
-    alert("Oops! Please enter a name and an amount greater than 0 🥜");
+    alert("Please enter a name and an amount greater than 0.");
     return;
   }
 
@@ -479,7 +597,6 @@ function updateSummary() {
 
   renderBudget(monthTotal); // NEW: update the budget card using this month's spending
 
-  emptyMessage.style.display = expenses.length === 0 ? "block" : "none";
 }
 
 // ---------- NEW: Show budget, spent, remaining and the red warning ----------
@@ -531,7 +648,7 @@ function setBudget(event) {
   const amount = parseFloat(budgetInput.value);
 
   if (isNaN(amount) || amount <= 0) {
-    alert("Please enter a budget greater than 0 🥜");
+    alert("Please enter a budget greater than 0.");
     return;
   }
 
@@ -549,12 +666,19 @@ function addExpense(event) {
   const category = categoryInput.value;
 
   if (name === "" || isNaN(amount) || amount <= 0) {
-    alert("Oops! Please enter a name and an amount greater than 0 🥜");
+    alert("Please enter a name and an amount greater than 0.");
     return;
   }
 
+  // Every expense needs its own unique id (the current time in milliseconds).
+  // If another expense already has this id, add 1 until it is unique.
+  let newId = Date.now();
+  while (expenses.some(function (expense) { return expense.id === newId; })) {
+    newId++;
+  }
+
   const newExpense = {
-    id: Date.now(),
+    id: newId,
     name: name,
     amount: amount,
     category: category,
@@ -587,6 +711,18 @@ function deleteExpense(id) {
 form.addEventListener("submit", addExpense);
 addCategoryBtn.addEventListener("click", addCategory);
 budgetForm.addEventListener("submit", setBudget); // NEW
+
+// NEW: search while typing ("input" fires on every key press)
+searchInput.addEventListener("input", function () {
+  searchTerm = searchInput.value;
+  renderList();
+});
+
+// NEW: filter when the dropdown changes
+filterSelect.addEventListener("change", function () {
+  filterCategory = filterSelect.value;
+  renderList();
+});
 
 // Pressing Enter inside the category box also adds the category
 newCategoryInput.addEventListener("keydown", function (event) {

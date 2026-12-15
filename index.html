@@ -2,72 +2,63 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anya's Expense Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3e8ff" />
+  <title>Pocket Flow</title>
 
-  <!-- Cute fonts: Fredoka (headings) + Nunito (text). Offline? Fallback fonts are in style.css -->
+  <!-- Modern font: Plus Jakarta Sans. If you are offline, system fonts are used instead (see style.css) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
-  <!-- NEW: floating sparkles, flowers and peanuts (decoration only) -->
-  <div class="floaties" aria-hidden="true">
-    <span style="left:6%;  top:12%; animation-delay:0s;">✨</span>
-    <span style="left:88%; top:8%;  animation-delay:-2s;">🥜</span>
-    <span style="left:14%; top:46%; animation-delay:-4s;">🌸</span>
-    <span style="left:92%; top:40%; animation-delay:-1s;">✨</span>
-    <span style="left:4%;  top:78%; animation-delay:-3s;">🥜</span>
-    <span style="left:84%; top:72%; animation-delay:-5s;">🌸</span>
-    <span style="left:48%; top:92%; animation-delay:-2.5s;">✨</span>
-    <span style="left:60%; top:4%;  animation-delay:-3.5s;">💖</span>
-  </div>
-
   <main class="app">
 
+    <!-- ===== Header: app name + tagline ===== -->
     <header class="app-header">
-      <h1>Anya's Expense Tracker <span class="wiggle">🌸🥜</span></h1>
-      <p>Waku waku! Let's keep track of every rupee ✨</p>
+      <div class="logo" aria-hidden="true">₹</div>
+      <h1>Pocket Flow</h1>
+      <p>Smart spending. Simple tracking.</p>
     </header>
 
-    <!-- Summary: total, count and monthly total -->
+    <!-- ===== Summary: total, count, this month ===== -->
     <section class="summary" aria-label="Summary">
       <div class="summary-box total-box">
-        <span class="summary-label">🥜 Total spent</span>
+        <span class="summary-label">Total spent</span>
         <strong id="total-amount" class="summary-value">₹0</strong>
       </div>
-      <div class="summary-box count-box">
-        <span class="summary-label">🧾 Expenses</span>
+      <div class="summary-box">
+        <span class="summary-label">Expenses</span>
         <strong id="expense-count" class="summary-value">0</strong>
       </div>
-      <div class="summary-box month-box">
-        <span class="summary-label">🥜 This month (<span id="month-name">month</span>)</span>
+      <div class="summary-box">
+        <span class="summary-label">This month · <span id="month-name">month</span></span>
         <strong id="month-total" class="summary-value">₹0</strong>
       </div>
     </section>
 
-    <!-- NEW: Monthly Budget -->
+    <!-- ===== Monthly budget ===== -->
     <section class="card budget-card" id="budget-card">
-      <h2>🎯 Monthly Budget</h2>
+      <h2>Monthly budget</h2>
 
       <form id="budget-form">
         <label for="budget-input">Set your budget for this month (₹)</label>
-        <div class="category-add-row">
+        <div class="inline-row">
           <input type="number" id="budget-input" placeholder="e.g. 5000" min="1" step="any" />
-          <button type="submit" class="btn-small">Set Budget</button>
+          <button type="submit" class="btn-secondary">Set budget</button>
         </div>
       </form>
 
       <div class="budget-stats">
         <div class="budget-stat">
-          <span>Total Budget</span>
+          <span>Total budget</span>
           <strong id="budget-amount">Not set</strong>
         </div>
         <div class="budget-stat">
-          <span>Total Spent (this month)</span>
+          <span>Spent this month</span>
           <strong id="budget-spent">₹0</strong>
         </div>
         <div class="budget-stat">
@@ -76,20 +67,17 @@
         </div>
       </div>
 
-      <!-- progress bar: fills up as you spend -->
       <div class="progress" aria-hidden="true"><div id="budget-bar" class="progress-bar"></div></div>
-
-      <!-- red warning (hidden until you go over budget) -->
       <p id="budget-warning" class="budget-warning" role="alert" style="display:none;"></p>
     </section>
 
-    <!-- Form -->
+    <!-- ===== Add expense ===== -->
     <section class="card">
-      <h2>🌸 Add an expense</h2>
+      <h2>Add expense</h2>
 
       <form id="expense-form">
         <label for="expense-name">What did you spend on?</label>
-        <input type="text" id="expense-name" placeholder="e.g. Peanut snacks" required />
+        <input type="text" id="expense-name" placeholder="e.g. Boba with friends" required />
 
         <div class="row">
           <div>
@@ -102,26 +90,54 @@
           </div>
         </div>
 
-        <button type="submit" class="btn-add">🥜 Add expense</button>
+        <button type="submit" class="btn-primary">Add expense</button>
       </form>
 
+      <!-- Create your own category -->
       <div class="category-add">
-        <label for="new-category">🏷️ Create New Category</label>
-        <div class="category-add-row">
+        <label for="new-category">Create new category</label>
+        <div class="inline-row">
           <input type="text" id="new-category" placeholder="e.g. Beauty, Books, Gifts" maxlength="20" />
-          <button type="button" id="add-category-btn" class="btn-small">Add Category</button>
+          <button type="button" id="add-category-btn" class="btn-secondary">Add category</button>
         </div>
       </div>
     </section>
 
-    <!-- List -->
+    <!-- ===== NEW: Pie chart ===== -->
     <section class="card">
-      <h2>🎀 Your expenses</h2>
-      <p id="empty-message" class="empty">🥜 Nothing here yet. Add your first expense above!</p>
+      <h2>Spending by category</h2>
+      <p id="chart-empty" class="muted-text">Your chart will appear here once you add an expense.</p>
+      <div class="chart-wrap" id="chart-wrap">
+        <!-- The pie is drawn by JavaScript using a CSS "conic-gradient" -->
+        <div id="pie-chart" class="pie" role="img" aria-label="Spending by category"></div>
+        <ul id="chart-legend" class="legend"></ul>
+      </div>
+    </section>
+
+    <!-- ===== Expenses list with search + filter ===== -->
+    <section class="card">
+      <h2>Your expenses</h2>
+
+      <!-- NEW: search and category filter -->
+      <div class="list-tools">
+        <input type="search" id="search-input" placeholder="Search expenses…" aria-label="Search expenses by name" />
+        <select id="filter-category" aria-label="Filter by category"></select>
+      </div>
+
+      <!-- NEW: friendly empty state (shown when there are no expenses at all) -->
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon" aria-hidden="true">👛</div>
+        <h3>Your pocket is quiet</h3>
+        <p>Add your first expense above and watch your spending story unfold.</p>
+      </div>
+
+      <!-- NEW: shown when search/filter finds nothing -->
+      <p id="no-results" class="muted-text no-results" style="display:none;">No expenses match your search. Try another word or category.</p>
+
       <ul id="expense-list" class="expense-list"></ul>
     </section>
 
-    <footer class="app-footer">Made with 💖 and lots of peanuts 🥜</footer>
+    <footer class="app-footer">Pocket Flow · Your data stays on this device</footer>
   </main>
 
   <script src="script.js"></script>
