@@ -20,6 +20,11 @@ const chartLegend = document.getElementById("chart-legend");
 const chartEmpty = document.getElementById("chart-empty");
 const chartWrap = document.getElementById("chart-wrap");
 
+// NEW: elements for dark mode and the PDF report
+const themeToggle = document.getElementById("theme-toggle");
+const exportBtn = document.getElementById("export-btn");
+const printReport = document.getElementById("print-report");
+
 // NEW: elements for custom categories and the monthly summary
 const newCategoryInput = document.getElementById("new-category");
 const addCategoryBtn = document.getElementById("add-category-btn");
@@ -707,6 +712,207 @@ function deleteExpense(id) {
   renderExpenses();
 }
 
+// ==========================================================
+// NEW: DARK MODE
+// ==========================================================
+// Which theme is active? We read the saved choice ("light" or "dark").
+let theme = readItem("theme");
+if (theme !== "dark" && theme !== "light") {
+  // First visit: follow the device setting (matchMedia asks the browser if the device uses dark mode)
+  theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+// Apply a theme: CSS reacts to the data-theme attribute on the <html> tag
+function applyTheme(newTheme) {
+  theme = newTheme;
+  document.documentElement.setAttribute("data-theme", theme);
+
+  // Button shows what you will switch TO: sun in dark mode, moon in light mode
+  themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
+  themeToggle.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+
+  // Colour of the phone's browser bar
+  const themeColorTag = document.querySelector('meta[name="theme-color"]');
+  if (themeColorTag) {
+    themeColorTag.setAttribute("content", theme === "dark" ? "#1a1430" : "#f3e8ff");
+  }
+}
+
+// Clicking the button flips the theme and saves it (so it stays after refresh)
+function toggleTheme() {
+  applyTheme(theme === "dark" ? "light" : "dark");
+  writeItem("theme", theme);
+}
+
+// ==========================================================
+// NEW: EXPORT TO PDF
+// ==========================================================
+// How it works: we fill the hidden "print-report" section with your data,
+// then open the browser's print window. Choose "Save as PDF" there.
+// This needs no library, and the report looks the same in light and dark mode.
+
+// Helper: total of ALL expenses
+function getTotalSpent() {
+  let total = 0;
+  expenses.forEach(function (expense) {
+    total += expense.amount;
+  });
+  return total;
+}
+
+// Helper: total of expenses added THIS month (same rule as the monthly summary)
+function getMonthTotal() {
+  const today = new Date();
+  let total = 0;
+  expenses.forEach(function (expense) {
+    const date = getExpenseDate(expense);
+    if (date.getMonth() === today.getMonth() && date.getFullYear() === today.getFullYear()) {
+      total += expense.amount;
+    }
+  });
+  return total;
+}
+
+// Helper: build a table from a list of headers and a list of rows (each row is a list of text)
+function makeTable(headers, rows, numberColumns) {
+  const table = makeElement("table", "report-table");
+
+  const head = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  headers.forEach(function (text, index) {
+    headRow.appendChild(makeElement("th", numberColumns.includes(index) ? "num" : "", text));
+  });
+  head.appendChild(headRow);
+
+  const body = document.createElement("tbody");
+  rows.forEach(function (row) {
+    const tr = document.createElement("tr");
+    row.forEach(function (text, index) {
+      tr.appendChild(makeElement("td", numberColumns.includes(index) ? "num" : "", text));
+    });
+    body.appendChild(tr);
+  });
+
+  table.append(head, body);
+  return table;
+}
+
+// Helper: a section with a heading
+function makeSection(title) {
+  const section = makeElement("div", "report-section");
+  section.appendChild(makeElement("h2", "", title));
+  return section;
+}
+
+// Build the whole report from the current data
+function buildReport() {
+  printReport.innerHTML = "";
+
+  const now = new Date();
+  const dateText = now.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  const monthText = now.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+
+  const totalSpent = getTotalSpent();
+  const monthTotal = getMonthTotal();
+
+  // ----- Header: project name + date -----
+  const header = makeElement("div", "report-header");
+  const brand = makeElement("div", "report-brand");
+  brand.append(makeElement("h1", "", "Pocket Flow"), makeElement("p", "", "Expense Report"));
+  const meta = makeElement("div", "report-meta");
+  meta.append(makeElement("div", "", "Generated on"), makeElement("strong", "", dateText));
+  header.append(brand, meta);
+  printReport.appendChild(header);
+
+  // ----- Summary: budget, spent, remaining, monthly summary -----
+  const summary = makeSection("Summary");
+  const remaining = budget - monthTotal;
+
+  let remainingText = "—";
+  if (budget > 0) {
+    remainingText = remaining < 0 ? "-" + formatMoney(Math.abs(remaining)) + " (over budget)" : formatMoney(remaining);
+  }
+
+  summary.appendChild(makeTable(["Item", "Amount"], [
+    ["Total Budget (monthly)", budget > 0 ? formatMoney(budget) : "Not set"],
+    ["Total Spent (all time)", formatMoney(totalSpent)],
+    ["Spent in " + monthText + " (monthly summary)", formatMoney(monthTotal)],
+    ["Remaining Budget (this month)", remainingText],
+    ["Number of expenses", String(expenses.length)]
+  ], [1]));
+
+  if (budget > 0 && remaining < 0) {
+    summary.appendChild(makeElement("p", "report-warning", "Warning: you are over budget by " + formatMoney(Math.abs(remaining)) + " this month."));
+  }
+  printReport.appendChild(summary);
+
+  // ----- Spending by category -----
+  const totals = {};
+  const counts = {};
+  expenses.forEach(function (expense) {
+    totals[expense.category] = (totals[expense.category] || 0) + expense.amount;
+    counts[expense.category] = (counts[expense.category] || 0) + 1;
+  });
+  const usedNames = Object.keys(totals).sort(function (a, b) {
+    return totals[b] - totals[a]; // biggest first
+  });
+
+  const byCategory = makeSection("Spending by Category");
+  if (usedNames.length === 0) {
+    byCategory.appendChild(makeElement("p", "", "No spending recorded yet."));
+  } else {
+    byCategory.appendChild(makeTable(["Category", "Expenses", "Amount", "Share"], usedNames.map(function (name) {
+      return [name, String(counts[name]), formatMoney(totals[name]), Math.round((totals[name] / totalSpent) * 100) + "%"];
+    }), [1, 2, 3]));
+  }
+  printReport.appendChild(byCategory);
+
+  // ----- All expenses (newest first). Search and filter are ignored: the report has EVERYTHING. -----
+  const all = makeSection("All Expenses (" + expenses.length + ")");
+  if (expenses.length === 0) {
+    all.appendChild(makeElement("p", "", "No expenses recorded yet."));
+  } else {
+    all.appendChild(makeTable(["#", "Date", "Expense", "Category", "Amount"], expenses.slice().reverse().map(function (expense, index) {
+      const date = getExpenseDate(expense).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      return [String(index + 1), date, expense.name + (expense.edited ? " (edited)" : ""), expense.category, formatMoney(expense.amount)];
+    }), [4]));
+  }
+  printReport.appendChild(all);
+
+  // ----- All categories (including ones with no spending yet) -----
+  const categorySection = makeSection("Categories");
+  const chips = makeElement("div", "report-chips");
+  categories.forEach(function (category) {
+    chips.appendChild(makeElement("span", "", category));
+  });
+  categorySection.appendChild(chips);
+  printReport.appendChild(categorySection);
+
+  // ----- Footer -----
+  printReport.appendChild(makeElement("div", "report-footer", "Pocket Flow · Smart spending. Simple tracking. · " + dateText));
+}
+
+// The Export button: build the report, then open the print window
+function exportToPdf() {
+  buildReport();
+  window.print();
+}
+
+// The browser's default PDF file name comes from the page title,
+// so we set a nice title while printing and put the old one back after.
+const originalTitle = document.title;
+
+if (window.addEventListener) {
+  // "beforeprint" also runs if the user presses Ctrl+P, so the report is always fresh
+  window.addEventListener("beforeprint", function () {
+    buildReport();
+    document.title = "Pocket Flow Report - " + new Date().toISOString().slice(0, 10);
+  });
+  window.addEventListener("afterprint", function () {
+    document.title = originalTitle;
+  });
+}
+
 // ---------- 12. Events ----------
 form.addEventListener("submit", addExpense);
 addCategoryBtn.addEventListener("click", addCategory);
@@ -717,6 +923,10 @@ searchInput.addEventListener("input", function () {
   searchTerm = searchInput.value;
   renderList();
 });
+
+// NEW: dark mode button and PDF export button
+themeToggle.addEventListener("click", toggleTheme);
+exportBtn.addEventListener("click", exportToPdf);
 
 // NEW: filter when the dropdown changes
 filterSelect.addEventListener("change", function () {
@@ -733,6 +943,7 @@ newCategoryInput.addEventListener("keydown", function (event) {
 });
 
 // ---------- 13. Start ----------
+applyTheme(theme); // NEW: show the saved theme (light or dark)
 if (budget > 0) {
   budgetInput.value = budget; // NEW: show the saved budget inside the box
 }

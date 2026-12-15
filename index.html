@@ -6,6 +6,22 @@
   <meta name="theme-color" content="#f3e8ff" />
   <title>Pocket Flow</title>
 
+  <!-- NEW: apply the saved theme BEFORE the page is drawn.
+       This prevents a white flash when you open the app in Dark Mode. -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved;
+        if (theme !== "dark" && theme !== "light") {
+          // First visit: follow the phone/computer setting
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (error) { /* storage blocked: the app falls back to light mode */ }
+    })();
+  </script>
+
   <!-- Modern font: Plus Jakarta Sans. If you are offline, system fonts are used instead (see style.css) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,9 +35,15 @@
 
     <!-- ===== Header: app name + tagline ===== -->
     <header class="app-header">
+      <!-- NEW: Dark Mode toggle (the icon is set by JavaScript) -->
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode">🌙</button>
+
       <div class="logo" aria-hidden="true">₹</div>
       <h1>Pocket Flow</h1>
       <p>Smart spending. Simple tracking.</p>
+
+      <!-- NEW: Export to PDF -->
+      <button type="button" id="export-btn" class="btn-export">📄 Export to PDF</button>
     </header>
 
     <!-- ===== Summary: total, count, this month ===== -->
@@ -136,6 +158,10 @@
 
       <ul id="expense-list" class="expense-list"></ul>
     </section>
+
+    <!-- NEW: the PDF report. It is hidden on screen and only appears when printing / saving as PDF.
+         JavaScript fills it with your data (see buildReport in script.js). -->
+    <section id="print-report" class="print-report" aria-hidden="true"></section>
 
     <footer class="app-footer">Pocket Flow · Your data stays on this device</footer>
   </main>
