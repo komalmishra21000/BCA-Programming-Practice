@@ -50,5 +50,9 @@ int main() {
 
     const int myconst = 10;
     cout << myconst << "\n";
+
+    cout << " my name is komal misra " << "\n\n";
+    cout << " i am learning c++ " << "\n\n  ";
+    cout  << " my goal is to become a good programmer " << "\n\n";
     return 0 ; 
 }

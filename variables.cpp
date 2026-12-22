@@ -107,5 +107,24 @@ cin >> number2;
 sum = number1 + number2;
 cout << "Sum is: " << sum << "\n\n";
 
-    return 0;   
+
+
+double price ;
+int quantity ;
+double total;
+double discount ;
+double finalbill ;
+
+cin >> price >> quantity ;
+
+
+total = price * quantity ; 
+ discount = total * 10/100;
+ finalbill = total - discount ;
+
+ cout << " total bill =" << total << "\n\n";
+ cout << " total discount = " << discount << "\n\n";
+ cout << " final bill = " << finalbill << "\n\n";
+ 
+ return 0;   
     }         
